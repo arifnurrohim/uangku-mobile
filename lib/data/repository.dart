@@ -1,0 +1,602 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:uuid/uuid.dart';
+
+import '../core/format.dart';
+import '../models.dart';
+import 'api_client.dart';
+import 'local_db.dart';
+
+class Repository {
+  final LocalDb db = LocalDb();
+  final FlutterSecureStorage secure = const FlutterSecureStorage();
+  final Uuid _uuid = const Uuid();
+
+  late ApiClient api;
+  String _baseUrl = ApiClient.defaultBaseUrl;
+  String? _username;
+  int _userId = 0;
+
+  String get baseUrl => _baseUrl;
+  String? get username => _username;
+  int get userId => _userId;
+  bool get hasToken => (api.token ?? '').isNotEmpty;
+
+  Future<void> init() async {
+    await db.database;
+    _baseUrl = ApiClient.normalizeBaseUrl(
+      await db.getMeta('baseUrl') ?? ApiClient.defaultBaseUrl,
+    );
+    _username = await db.getMeta('username');
+    _userId = int.tryParse(await db.getMeta('userId') ?? '') ?? 0;
+    final token = await secure.read(key: 'uangku_token');
+    api = ApiClient(baseUrl: _baseUrl, token: token);
+  }
+
+  Future<bool> restoreSession() async {
+    if (!hasToken) return false;
+    try {
+      final data = await api.me();
+      final user = data['user'] as Map<String, dynamic>?;
+      if (user != null) {
+        _username = user['username'] as String? ?? _username;
+        _userId = user['id'] as int? ?? _userId;
+        if (_username != null) await db.setMeta('username', _username!);
+        if (_userId > 0) await db.setMeta('userId', _userId.toString());
+      }
+      return true;
+    } on ApiException catch (error) {
+      if (error.statusCode == 401) {
+        await _clearSession();
+        return false;
+      }
+      return true;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  Future<void> login(String baseUrl, String username, String password) async {
+    final normalized = ApiClient.normalizeBaseUrl(baseUrl);
+    final client = ApiClient(baseUrl: normalized);
+    final session = await client.login(username.trim(), password);
+    client.token = session.token;
+    api = client;
+    _baseUrl = normalized;
+    _username = session.username;
+    _userId = session.userId;
+
+    await secure.write(key: 'uangku_token', value: session.token);
+    await db.setMeta('baseUrl', normalized);
+    await db.setMeta('username', session.username);
+    await db.setMeta('userId', session.userId.toString());
+    if (session.expiresAt != null) {
+      await db.setMeta('tokenExpires', session.expiresAt!.toIso8601String());
+    }
+
+    try {
+      await pullSnapshot();
+    } catch (_) {
+      // Login tetap berhasil; data lokal akan disinkronkan saat online.
+    }
+  }
+
+  Future<void> register(String baseUrl, String username, String password) async {
+    final normalized = ApiClient.normalizeBaseUrl(baseUrl);
+    final client = ApiClient(baseUrl: normalized);
+    await client.register(username.trim(), password);
+    await login(normalized, username, password);
+  }
+
+  Future<void> logout() async {
+    try {
+      await api.logout();
+    } catch (_) {}
+    await _clearSession();
+  }
+
+  Future<void> _clearSession() async {
+    await secure.delete(key: 'uangku_token');
+    api.token = null;
+    _username = null;
+    _userId = 0;
+    await db.clearUserData();
+  }
+
+  Future<void> setBaseUrl(String value) async {
+    _baseUrl = ApiClient.normalizeBaseUrl(value);
+    api.baseUrl = _baseUrl;
+    await db.setMeta('baseUrl', _baseUrl);
+  }
+
+  Future<void> sync() async {
+    if (!hasToken) throw const ApiException('Silakan masuk terlebih dahulu.', 401);
+    await _pushPending();
+    final pending = await db.pendingCount();
+    if (pending == 0) {
+      await pullSnapshot();
+    }
+  }
+
+  Future<void> pullSnapshot() async {
+    final data = await api.syncSnapshot();
+    await db.replaceSnapshot(data);
+  }
+
+  Future<void> _pushPending() async {
+    var guard = 0;
+    while (true) {
+      final ops = await db.pendingOps();
+      if (ops.isEmpty) return;
+      if (guard++ > 1000) {
+        throw const ApiException('Antrean sinkronisasi terlalu panjang.');
+      }
+      final op = ops.first;
+      await _pushOp(op);
+      await db.deletePending(op.id);
+    }
+  }
+
+  Future<void> _pushOp(PendingOp op) async {
+    switch (op.entity) {
+      case 'category':
+        await _pushCategory(op);
+        return;
+      case 'transaction':
+        await _pushTransaction(op);
+        return;
+      case 'budget':
+        await _pushBudget(op);
+        return;
+      case 'settings':
+        await api.updateSettings(op.payload['fiscalStartDay'] as int);
+        return;
+      default:
+        throw ApiException('Jenis antrean tidak dikenal: ${op.entity}.');
+    }
+  }
+
+  Future<void> _pushCategory(PendingOp op) async {
+    final local = await db.categoryByLocalId(op.localId);
+    if (local == null) return;
+
+    final body = {
+      'name': local.name,
+      'icon': local.icon,
+      'color': local.color,
+    };
+
+    if (op.op == 'create') {
+      final response = await api.createCategory(body);
+      final category = response['category'] as Map<String, dynamic>?;
+      final serverId = category?['id'] as int?;
+      if (serverId != null) {
+        await db.saveCategory(local.copyWith(serverId: serverId));
+      }
+      return;
+    }
+
+    final serverId = local.serverId;
+    if (serverId == null) {
+      throw const ApiException('Kategori belum memiliki ID server.');
+    }
+
+    if (op.op == 'update') {
+      await api.updateCategory(serverId, body);
+      return;
+    }
+
+    if (op.op == 'delete') {
+      await api.deleteCategory(serverId);
+      await db.setCategoryDeleted(local.localId, true);
+    }
+  }
+
+  Future<void> _pushTransaction(PendingOp op) async {
+    final local = await db.transactionByLocalId(op.localId);
+    if (local == null) return;
+
+    final body = <String, dynamic>{
+      'type': local.type,
+      'amount': local.amount,
+      'note': local.note,
+      'date': local.date,
+      'time': local.time,
+    };
+
+    if (local.type == 'expense') {
+      if (local.categoryLocalId == null) {
+        throw const ApiException('Transaksi pengeluaran belum memiliki kategori.');
+      }
+      final category = await db.categoryByLocalId(local.categoryLocalId!);
+      if (category?.serverId == null) {
+        throw const ApiException('Kategori transaksi belum tersinkron.');
+      }
+      body['categoryId'] = category!.serverId;
+    }
+
+    if (op.op == 'create') {
+      final response = await api.createTransaction(body);
+      final tx = response['transaction'] as Map<String, dynamic>?;
+      final serverId = tx?['id'] as int?;
+      if (serverId != null) {
+        await db.saveTransaction(local.copyWith(serverId: serverId));
+      }
+      return;
+    }
+
+    final serverId = local.serverId;
+    if (serverId == null) {
+      throw const ApiException('Transaksi belum memiliki ID server.');
+    }
+
+    if (op.op == 'update') {
+      await api.updateTransaction(serverId, body);
+      return;
+    }
+
+    if (op.op == 'delete') {
+      await api.deleteTransaction(serverId);
+      await db.setTransactionDeleted(local.localId, true);
+    }
+  }
+
+  Future<void> _pushBudget(PendingOp op) async {
+    final categoryLocalId = op.payload['categoryLocalId'] as String;
+    final category = await db.categoryByLocalId(categoryLocalId);
+    if (category?.serverId == null) {
+      throw const ApiException('Kategori anggaran belum tersinkron.');
+    }
+
+    await api.updateBudget({
+      'month': op.payload['month'],
+      'categoryId': category!.serverId,
+      'amount': op.payload['amount'],
+    });
+  }
+
+  Future<int> get fiscalStartDay async =>
+      int.tryParse(await db.getMeta('fiscalStartDay') ?? '1') ?? 1;
+
+  Future<void> setFiscalStartDay(int day) async {
+    final value = day.clamp(1, 31);
+    await db.saveSettingsPending(value);
+  }
+
+  Future<String> get syncInterval async =>
+      await db.getMeta('syncInterval') ?? 'launch';
+
+  Future<void> setSyncInterval(String value) async {
+    if (!const ['launch', 'hour', 'week'].contains(value)) return;
+    await db.setMeta('syncInterval', value);
+  }
+
+  Future<String> get themeMode async => await db.getMeta('themeMode') ?? 'system';
+
+  Future<void> setThemeMode(String value) async {
+    if (!const ['system', 'light', 'dark'].contains(value)) return;
+    await db.setMeta('themeMode', value);
+  }
+
+  Future<DateTime?> get lastSync async {
+    final value = await db.getMeta('lastSync');
+    return value == null ? null : DateTime.tryParse(value);
+  }
+
+  Future<int> pendingCount() => db.pendingCount();
+
+  Future<List<CategoryRecord>> categories() => db.categories();
+
+  Future<List<TransactionRecord>> transactions() => db.transactions();
+
+  Future<List<BudgetRecord>> budgets() => db.budgets();
+
+  Future<BudgetRecord?> budgetFor(String categoryLocalId, String month) =>
+      db.budgetByCategoryMonth(categoryLocalId, month);
+
+  Future<TransactionRecord> addTransaction({
+    required String type,
+    required int amount,
+    required String note,
+    required String date,
+    required String time,
+    CategoryRecord? category,
+  }) async {
+    final localId = 'u${_uuid.v4()}';
+    final tx = TransactionRecord(
+      localId: localId,
+      categoryLocalId: category?.localId,
+      type: type,
+      amount: amount,
+      note: note,
+      date: date,
+      time: time,
+      categoryName: category?.name ?? (type == 'income' ? 'Pemasukan' : 'Tanpa kategori'),
+      icon: category?.icon ?? (type == 'income' ? 'payments' : 'category'),
+      color: category?.color ?? (type == 'income' ? 'success' : 'primary'),
+    );
+    await db.saveTransaction(tx);
+    await db.addPending('transaction', 'create', localId, _transactionPayload(tx));
+    return tx;
+  }
+
+  Future<void> updateTransaction(
+    TransactionRecord existing, {
+    required String type,
+    required int amount,
+    required String note,
+    required String date,
+    required String time,
+    CategoryRecord? category,
+  }) async {
+    final updated = existing.copyWith(
+      categoryLocalId: category?.localId,
+      type: type,
+      amount: amount,
+      note: note,
+      date: date,
+      time: time,
+      categoryName: category?.name ?? (type == 'income' ? 'Pemasukan' : 'Tanpa kategori'),
+      icon: category?.icon ?? (type == 'income' ? 'payments' : 'category'),
+      color: category?.color ?? (type == 'income' ? 'success' : 'primary'),
+    );
+    await db.saveTransaction(updated);
+    final payload = _transactionPayload(updated);
+    final pendingCreate = await db.pendingCreateFor('transaction', existing.localId);
+    if (pendingCreate != null) {
+      await db.updatePendingPayload(pendingCreate, payload);
+    } else {
+      await db.deletePendingForLocal('transaction', existing.localId);
+      await db.addPending('transaction', 'update', existing.localId, payload);
+    }
+  }
+
+  Future<void> deleteTransaction(TransactionRecord tx) async {
+    final pendingCreate = await db.pendingCreateFor('transaction', tx.localId);
+    if (pendingCreate != null) {
+      await db.deletePendingForLocal('transaction', tx.localId);
+      await db.removeTransactionLocal(tx.localId);
+      return;
+    }
+    await db.setTransactionDeleted(tx.localId, true);
+    await db.deletePendingForLocal('transaction', tx.localId);
+    await db.addPending('transaction', 'delete', tx.localId, const {});
+  }
+
+  Map<String, dynamic> _transactionPayload(TransactionRecord tx) => {
+        'type': tx.type,
+        'amount': tx.amount,
+        'note': tx.note,
+        'date': tx.date,
+        'time': tx.time,
+        'categoryLocalId': tx.categoryLocalId,
+      };
+
+  Future<CategoryRecord> addCategory({
+    required String name,
+    required String icon,
+    required String color,
+  }) async {
+    final localId = 'u${_uuid.v4()}';
+    final sortOrder = await db.nextCategorySortOrder();
+    final category = CategoryRecord(
+      localId: localId,
+      name: name,
+      icon: icon,
+      color: color,
+      sortOrder: sortOrder,
+    );
+    await db.saveCategory(category);
+    await db.addPending('category', 'create', localId, _categoryPayload(category));
+    return category;
+  }
+
+  Future<void> updateCategory(
+    CategoryRecord existing, {
+    required String name,
+    required String icon,
+    required String color,
+  }) async {
+    final updated = existing.copyWith(name: name, icon: icon, color: color);
+    await db.saveCategory(updated);
+    final payload = _categoryPayload(updated);
+    final pendingCreate = await db.pendingCreateFor('category', existing.localId);
+    if (pendingCreate != null) {
+      await db.updatePendingPayload(pendingCreate, payload);
+    } else {
+      await db.deletePendingForLocal('category', existing.localId);
+      await db.addPending('category', 'update', existing.localId, payload);
+    }
+  }
+
+  Future<void> deleteCategory(CategoryRecord category) async {
+    final pendingCreate = await db.pendingCreateFor('category', category.localId);
+    if (pendingCreate != null) {
+      await db.deletePendingForLocal('category', category.localId);
+      await db.removeCategoryLocal(category.localId);
+      return;
+    }
+    await db.setCategoryDeleted(category.localId, true);
+    await db.clearTransactionCategory(category.localId);
+    await db.deletePendingForLocal('category', category.localId);
+    await db.addPending('category', 'delete', category.localId, const {});
+  }
+
+  Map<String, dynamic> _categoryPayload(CategoryRecord category) => {
+        'name': category.name,
+        'icon': category.icon,
+        'color': category.color,
+      };
+
+  Future<void> setBudget({
+    required CategoryRecord category,
+    required String month,
+    required int amount,
+  }) async {
+    final existing = await db.budgetByCategoryMonth(category.localId, month);
+    final localId = existing?.localId ?? 'u${_uuid.v4()}';
+
+    if (amount <= 0) {
+      final hadServer = existing?.serverId != null;
+      if (existing != null) {
+        await db.deleteBudgetLocal(localId);
+      }
+      await db.deletePendingForLocal('budget', localId);
+      if (hadServer) {
+        await db.addPending('budget', 'update', localId, {
+          'categoryLocalId': category.localId,
+          'month': month,
+          'amount': 0,
+        });
+      }
+      return;
+    }
+
+    final budget = BudgetRecord(
+      localId: localId,
+      serverId: existing?.serverId,
+      categoryLocalId: category.localId,
+      month: month,
+      amount: amount,
+    );
+    await db.saveBudget(budget);
+    await db.deletePendingForLocal('budget', localId);
+    await db.addPending('budget', 'update', localId, {
+      'categoryLocalId': category.localId,
+      'month': month,
+      'amount': amount,
+    });
+  }
+
+  Future<PeriodSummary> summary(String month) async {
+    final startDay = await fiscalStartDay;
+    final bounds = periodBounds(month, startDay);
+    final allTx = await db.transactions();
+    final cats = await db.categories();
+    final monthBudgets = (await db.budgets()).where((b) => b.month == month).toList();
+
+    var balanceIncome = 0;
+    var balanceExpense = 0;
+    var monthIncome = 0;
+    var monthExpense = 0;
+    final spentByCategory = <String, int>{};
+    final weekByDate = <String, int>{};
+    final weekStart = shiftDate(todayString(), -6);
+
+    for (final tx in allTx) {
+      if (tx.type == 'income') {
+        balanceIncome += tx.amount;
+      } else {
+        balanceExpense += tx.amount;
+      }
+
+      if (tx.date.compareTo(bounds.startString) >= 0 && tx.date.compareTo(bounds.endString) <= 0) {
+        if (tx.type == 'income') {
+          monthIncome += tx.amount;
+        } else {
+          monthExpense += tx.amount;
+          if (tx.categoryLocalId != null) {
+            spentByCategory.update(
+              tx.categoryLocalId!,
+              (value) => value + tx.amount,
+              ifAbsent: () => tx.amount,
+            );
+          }
+        }
+      }
+
+      if (tx.type == 'expense' &&
+          tx.date.compareTo(weekStart) >= 0 &&
+          tx.date.compareTo(todayString()) <= 0) {
+        weekByDate.update(tx.date, (value) => value + tx.amount, ifAbsent: () => tx.amount);
+      }
+    }
+
+    final budgetByCategory = {
+      for (final budget in monthBudgets) budget.categoryLocalId: budget.amount,
+    };
+
+    final progress = <CategoryProgress>[];
+    for (final category in cats) {
+      final spent = spentByCategory[category.localId] ?? 0;
+      final budget = budgetByCategory[category.localId] ?? 0;
+      if (spent > 0 || budget > 0) {
+        progress.add(CategoryProgress(category: category, spent: spent, budget: budget));
+      }
+    }
+    progress.sort((a, b) => b.spent.compareTo(a.spent));
+
+    final week = buildWeekDays(weekByDate);
+    final monthTx = allTx.where(
+      (tx) => tx.date.compareTo(bounds.startString) >= 0 && tx.date.compareTo(bounds.endString) <= 0,
+    );
+
+    return PeriodSummary(
+      month: month,
+      balance: balanceIncome - balanceExpense,
+      income: monthIncome,
+      expense: monthExpense,
+      budgetTotal: monthBudgets.fold<int>(0, (sum, item) => sum + item.amount),
+      budgetSpent: progress.fold<int>(0, (sum, item) => sum + item.spent),
+      week: week,
+      categories: progress,
+      recent: monthTx.take(5).toList(),
+    );
+  }
+
+  Future<List<MonthlyStat>> monthlyStats({String? endMonth, int count = 6}) async {
+    final startDay = await fiscalStartDay;
+    final months = recentMonths(count, endMonth: endMonth);
+    final stats = <String, MonthlyStat>{
+      for (final month in months) month: MonthlyStat(month, shortMonthLabel(month), 0, 0),
+    };
+    final allTx = await db.transactions();
+    for (final tx in allTx) {
+      final key = periodKeyForDate(tx.date, startDay);
+      final existing = stats[key];
+      if (existing == null) continue;
+      stats[key] = MonthlyStat(
+        existing.month,
+        existing.label,
+        existing.income + (tx.type == 'income' ? tx.amount : 0),
+        existing.expense + (tx.type == 'expense' ? tx.amount : 0),
+      );
+    }
+    return months.map((month) => stats[month]!).toList();
+  }
+
+  Future<Map<String, int>> categoryTotals(String month) async {
+    final startDay = await fiscalStartDay;
+    final bounds = periodBounds(month, startDay);
+    final allTx = await db.transactions();
+    final totals = <String, int>{};
+    for (final tx in allTx) {
+      if (tx.type != 'expense') continue;
+      if (tx.date.compareTo(bounds.startString) < 0 || tx.date.compareTo(bounds.endString) > 0) {
+        continue;
+      }
+      if (tx.categoryLocalId == null) continue;
+      totals.update(tx.categoryLocalId!, (value) => value + tx.amount, ifAbsent: () => tx.amount);
+    }
+    return totals;
+  }
+
+  Future<String> exportCsv() async {
+    final response = await api.exportCsv();
+    final csv = response['csv'];
+    if (csv is! String) throw const ApiException('Ekspor CSV tidak valid.');
+    return csv;
+  }
+
+  Future<int> importCsv(String csv) async {
+    final response = await api.importCsv(csv);
+    await pullSnapshot();
+    return response['transactionsImported'] as int? ?? 0;
+  }
+
+  Future<String> exportFilename() async {
+    final now = DateTime.now();
+    final stamp =
+        '${now.year}${pad2(now.month)}${pad2(now.day)}-${pad2(now.hour)}${pad2(now.minute)}${pad2(now.second)}';
+    return 'uangku-transaksi-$stamp.csv';
+  }
+}
