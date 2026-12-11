@@ -4,7 +4,7 @@ Aplikasi Android offline-first untuk UangKu. Data disimpan di SQLite lokal,
 lalu disinkronkan ke server PHP/SQLite lewat token API.
 
 - Package Android: `app.arifnurrohim.uangku`
-- Versi saat ini: `0.1.0`
+- Versi saat ini: `0.2.2`
 - Unduhan APK: [GitHub Releases](https://github.com/arifnurrohim/uangku-mobile/releases)
 
 ## Fitur
@@ -16,8 +16,13 @@ lalu disinkronkan ke server PHP/SQLite lewat token API.
 - Anggaran per kategori dan peringatan overspending.
 - Kelola kategori, ikon, dan warna.
 - Ekspor CSV lewat share sheet, impor CSV dengan tempel teks.
-- Sinkron otomatis saat aplikasi dibuka, tiap jam, atau tiap minggu.
-- Tema terang/gelap/sistem.
+- Sinkron otomatis saat aplikasi dibuka, tiap jam, tiap hari, atau tiap minggu.
+- Tema terang/gelap/sistem dan **Catppuccin Mocha** dengan aksen Lavender.
+- Pengaturan input waktu transaksi, posisi tombol tambah transaksi
+  (header/kiri/kanan), menu anggaran, dan menu kendaraan, tersinkron dengan server.
+- Pilihan bahasa **Indonesia/English** dengan terjemahan UI dan format tanggal.
+- Modul kendaraan: tambah/edit/hapus kendaraan, hubungkan kategori ke kendaraan,
+  catat BBM/servis/odometer, serta ringkasan biaya kendaraan.
 
 ## Build APK
 
@@ -28,8 +33,12 @@ bash build-apk.sh
 ```
 
 Script menyalin proyek ke `$HOME` karena `/storage` tidak mendukung `exec`,
-memakai environment signing dari `env_uangku`, lalu menyalin hasil ke
-`uangku-release.apk`.
+memakai environment signing dari `env_uangku`, lalu membangun APK split-per-abi
+untuk arm32 dan arm64 saja. Hasilnya:
+
+- `uangku-arm32-release.apk`
+- `uangku-arm64-release.apk`
+- masing-masing dengan file `.sha256`
 
 Prasyarat:
 
@@ -45,8 +54,9 @@ Prasyarat:
 Default server: `https://uangku.arifnurrohim.my.id/api/index.php`.
 
 Mobile memakai `POST auth/token` untuk mendapatkan Bearer token, lalu
-`GET sync` untuk snapshot. Perubahan offline dikirim sebagai operasi transaksi,
-kategori, anggaran, dan settings sebelum snapshot ditarik.
+`GET sync` dan `GET vehicles` untuk snapshot. Perubahan offline dikirim sebagai
+operasi transaksi, kategori, anggaran, kendaraan, dan settings sebelum snapshot
+ditarik.
 
 ## Instalasi
 

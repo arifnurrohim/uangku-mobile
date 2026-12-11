@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../core/app_text.dart';
+import '../core/i18n.dart';
 import 'package:provider/provider.dart';
 
 import '../models.dart';
@@ -96,12 +98,12 @@ class CategoriesPage extends StatelessWidget {
                     IconButton(
                       onPressed: () => _openEditor(context, existing: category),
                       icon: const Icon(Icons.edit_outlined),
-                      tooltip: 'Edit',
+                      tooltip: tr('Edit'),
                     ),
                     IconButton(
                       onPressed: () => _delete(context, category),
                       icon: const Icon(Icons.delete_outline_rounded),
-                      tooltip: 'Hapus',
+                      tooltip: tr('Hapus'),
                     ),
                   ],
                 ),
@@ -221,9 +223,9 @@ class _CategoryEditorState extends State<_CategoryEditor> {
                   controller: _name,
                   autofocus: true,
                   maxLength: 40,
-                  decoration: const InputDecoration(labelText: 'Nama kategori'),
+                  decoration: InputDecoration(labelText: tr('Nama kategori')),
                   validator: (value) {
-                    if ((value ?? '').trim().isEmpty) return 'Nama wajib diisi.';
+                    if ((value ?? '').trim().isEmpty) return tr('Nama wajib diisi.');
                     return null;
                   },
                 ),

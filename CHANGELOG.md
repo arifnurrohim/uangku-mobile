@@ -1,5 +1,59 @@
 # Changelog
 
+## [0.2.2] - 2026-12-11
+
+### Added
+
+- Pilihan bahasa **Indonesia/English**; label UI, dialog, validasi, tombol, dan
+  format tanggal mengikuti bahasa yang dipilih.
+- Toggle fitur **Anggaran**; menu Anggaran disembunyikan dari navigasi saat nonaktif.
+- Toggle fitur **Kendaraan** di Pengaturan.
+- Modul kendaraan: daftar, tambah, edit, hapus, detail kendaraan, ringkasan
+  biaya/BBM/odometer, dan penghubung kategori ke kendaraan.
+- Kolom kendaraan pada form transaksi: jenis biaya, odometer, liter BBM, dan
+  level tangki.
+- Sinkronisasi kendaraan, penghubung kategori-kendaraan, serta field kendaraan
+  pada transaksi.
+- Label kendaraan pada riwayat dan transaksi terbaru.
+
+### Changed
+
+- Sinkronisasi settings sekarang mengirim `budgetEnabled`, `vehicleEnabled`,
+  dan `language`.
+- Skema database lokal naik ke versi 2 dengan migrasi kolom kendaraan.
+- Versi aplikasi menjadi `0.2.2+4`.
+
+## [0.2.1] - 2026-12-11
+
+### Added
+
+- Tema **Catppuccin** Mocha dengan aksen Lavender di halaman Pengaturan.
+- Jadwal sinkron **Tiap hari** selain saat dibuka, tiap jam, dan tiap minggu.
+
+### Changed
+
+- Versi aplikasi menjadi `0.2.1+3`.
+
+## [0.2.0] - 2026-12-11
+
+### Added
+
+- Pengaturan input waktu transaksi; kolom waktu disembunyikan pada transaksi
+  baru saat fitur nonaktif.
+- Pengaturan posisi tombol tambah transaksi: header, kiri, atau kanan.
+- Pengaturan fitur dan posisi tombol disinkronkan dengan API UangKu.
+
+### Changed
+
+- Logout hanya tersedia di halaman Pengaturan dengan dialog Ya/Tidak.
+- Build APK sekarang memakai `--split-per-abi` untuk arm32 dan arm64 saja.
+- Versi aplikasi menjadi `0.2.0+2`.
+
+### Fixed
+
+- Sinkronisasi snapshot membaca `transactionTimeEnabled` dan
+  `addButtonPosition` dari server.
+
 ## [0.1.0] - 2026-12-09
 
 ### Added

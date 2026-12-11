@@ -120,6 +120,12 @@ class Repository {
   Future<void> pullSnapshot() async {
     final data = await api.syncSnapshot();
     await db.replaceSnapshot(data);
+    await pullVehicles();
+  }
+
+  Future<void> pullVehicles() async {
+    final data = await api.vehicles();
+    await db.replaceVehicles(data['vehicles'] as List<dynamic>? ?? const []);
   }
 
   Future<void> _pushPending() async {
@@ -148,10 +154,49 @@ class Repository {
         await _pushBudget(op);
         return;
       case 'settings':
-        await api.updateSettings(op.payload['fiscalStartDay'] as int);
+        await api.updateSettings(Map<String, dynamic>.from(op.payload));
+        return;
+      case 'vehicle':
+        await _pushVehicle(op);
         return;
       default:
         throw ApiException('Jenis antrean tidak dikenal: ${op.entity}.');
+    }
+  }
+
+  Future<void> _pushVehicle(PendingOp op) async {
+    final local = await db.vehicleByLocalId(op.localId);
+    if (local == null) return;
+    final body = <String, dynamic>{
+      'name': local.name,
+      'kind': local.kind,
+      'plate': local.plate,
+      'fuelType': local.fuelType,
+      'tankSize': local.tankSize,
+      'odometerStart': local.odometerStart,
+      'oilIntervalKm': local.oilIntervalKm,
+      'oilIntervalMonths': local.oilIntervalMonths,
+    };
+    if (op.op == 'create') {
+      final response = await api.createVehicle(body);
+      final vehicle = response['vehicle'] as Map<String, dynamic>?;
+      final serverId = vehicle?['id'] as int?;
+      if (serverId != null) {
+        await db.saveVehicle(local.copyWith(serverId: serverId));
+      }
+      return;
+    }
+    final serverId = local.serverId;
+    if (serverId == null) {
+      throw const ApiException('Kendaraan belum memiliki ID server.');
+    }
+    if (op.op == 'update') {
+      await api.updateVehicle(serverId, body);
+      return;
+    }
+    if (op.op == 'delete') {
+      await api.deleteVehicle(serverId);
+      await db.setVehicleDeleted(local.localId, true);
     }
   }
 
@@ -159,11 +204,21 @@ class Repository {
     final local = await db.categoryByLocalId(op.localId);
     if (local == null) return;
 
-    final body = {
+    final body = <String, dynamic>{
       'name': local.name,
       'icon': local.icon,
       'color': local.color,
     };
+    if (local.vehicleLocalId != null) {
+      final vehicle = await db.vehicleByLocalId(local.vehicleLocalId!);
+      if (vehicle?.serverId != null) {
+        body['vehicleId'] = vehicle!.serverId;
+      } else {
+        throw const ApiException('Kendaraan kategori belum tersinkron.');
+      }
+    } else {
+      body['vehicleId'] = null;
+    }
 
     if (op.op == 'create') {
       final response = await api.createCategory(body);
@@ -202,6 +257,15 @@ class Repository {
       'date': local.date,
       'time': local.time,
     };
+    if (local.type == 'expense' && local.vehicleLocalId != null) {
+      body['vehicleExpenseType'] = local.vehicleExpenseType;
+      if (local.odometer != null) body['odometer'] = local.odometer;
+      if (local.vehicleExpenseType == 'fuel') {
+        body['liters'] = local.liters;
+        body['fuelLevelPercent'] = local.fuelLevelPercent ?? 100;
+        body['fullTank'] = local.fullTank;
+      }
+    }
 
     if (local.type == 'expense') {
       if (local.categoryLocalId == null) {
@@ -257,23 +321,77 @@ class Repository {
   Future<int> get fiscalStartDay async =>
       int.tryParse(await db.getMeta('fiscalStartDay') ?? '1') ?? 1;
 
+  Future<bool> get transactionTimeEnabled async =>
+      (await db.getMeta('transactionTimeEnabled') ?? '0') == '1';
+
+  Future<String> get addButtonPosition async =>
+      await db.getMeta('addButtonPosition') ?? 'header';
+
+  Future<bool> get budgetEnabled async =>
+      (await db.getMeta('budgetEnabled') ?? '1') == '1';
+
+  Future<bool> get vehicleEnabled async =>
+      (await db.getMeta('vehicleEnabled') ?? '0') == '1';
+
+  Future<String> get language async => await db.getMeta('language') ?? 'id';
+
   Future<void> setFiscalStartDay(int day) async {
-    final value = day.clamp(1, 31);
-    await db.saveSettingsPending(value);
+    await _saveSettings(fiscalStartDay: day.clamp(1, 31));
+  }
+
+  Future<void> setTransactionTimeEnabled(bool value) async {
+    await _saveSettings(transactionTimeEnabled: value);
+  }
+
+  Future<void> setAddButtonPosition(String value) async {
+    if (!const ['header', 'left', 'right'].contains(value)) return;
+    await _saveSettings(addButtonPosition: value);
+  }
+
+  Future<void> setBudgetEnabled(bool value) async {
+    await _saveSettings(budgetEnabled: value);
+  }
+
+  Future<void> setVehicleEnabled(bool value) async {
+    await _saveSettings(vehicleEnabled: value);
+  }
+
+  Future<void> setLanguage(String value) async {
+    if (!const ['id', 'en'].contains(value)) return;
+    await _saveSettings(language: value);
+  }
+
+  Future<void> _saveSettings({
+    int? fiscalStartDay,
+    bool? transactionTimeEnabled,
+    String? addButtonPosition,
+    bool? budgetEnabled,
+    bool? vehicleEnabled,
+    String? language,
+  }) async {
+    await db.saveSettingsPending(
+      fiscalStartDay: fiscalStartDay ?? await this.fiscalStartDay,
+      transactionTimeEnabled:
+          transactionTimeEnabled ?? await this.transactionTimeEnabled,
+      addButtonPosition: addButtonPosition ?? await this.addButtonPosition,
+      budgetEnabled: budgetEnabled ?? await this.budgetEnabled,
+      vehicleEnabled: vehicleEnabled ?? await this.vehicleEnabled,
+      language: language ?? await this.language,
+    );
   }
 
   Future<String> get syncInterval async =>
       await db.getMeta('syncInterval') ?? 'launch';
 
   Future<void> setSyncInterval(String value) async {
-    if (!const ['launch', 'hour', 'week'].contains(value)) return;
+    if (!const ['launch', 'hour', 'day', 'week'].contains(value)) return;
     await db.setMeta('syncInterval', value);
   }
 
   Future<String> get themeMode async => await db.getMeta('themeMode') ?? 'system';
 
   Future<void> setThemeMode(String value) async {
-    if (!const ['system', 'light', 'dark'].contains(value)) return;
+    if (!const ['system', 'light', 'dark', 'catppuccin'].contains(value)) return;
     await db.setMeta('themeMode', value);
   }
 
@@ -300,6 +418,12 @@ class Repository {
     required String date,
     required String time,
     CategoryRecord? category,
+    String? vehicleLocalId,
+    String vehicleExpenseType = '',
+    int? odometer,
+    double? liters,
+    bool fullTank = true,
+    double? fuelLevelPercent,
   }) async {
     final localId = 'u${_uuid.v4()}';
     final tx = TransactionRecord(
@@ -313,6 +437,13 @@ class Repository {
       categoryName: category?.name ?? (type == 'income' ? 'Pemasukan' : 'Tanpa kategori'),
       icon: category?.icon ?? (type == 'income' ? 'payments' : 'category'),
       color: category?.color ?? (type == 'income' ? 'success' : 'primary'),
+      vehicleLocalId: vehicleLocalId,
+      vehicleName: category?.vehicleName ?? '',
+      vehicleExpenseType: vehicleExpenseType,
+      odometer: odometer,
+      liters: liters,
+      fullTank: fullTank,
+      fuelLevelPercent: fuelLevelPercent,
     );
     await db.saveTransaction(tx);
     await db.addPending('transaction', 'create', localId, _transactionPayload(tx));
@@ -327,6 +458,12 @@ class Repository {
     required String date,
     required String time,
     CategoryRecord? category,
+    String? vehicleLocalId,
+    String vehicleExpenseType = '',
+    int? odometer,
+    double? liters,
+    bool fullTank = true,
+    double? fuelLevelPercent,
   }) async {
     final updated = existing.copyWith(
       categoryLocalId: category?.localId,
@@ -338,6 +475,14 @@ class Repository {
       categoryName: category?.name ?? (type == 'income' ? 'Pemasukan' : 'Tanpa kategori'),
       icon: category?.icon ?? (type == 'income' ? 'payments' : 'category'),
       color: category?.color ?? (type == 'income' ? 'success' : 'primary'),
+      vehicleLocalId: vehicleLocalId,
+      vehicleName: category?.vehicleName ?? '',
+      vehicleExpenseType: vehicleExpenseType,
+      odometer: odometer,
+      liters: liters,
+      fullTank: fullTank,
+      fuelLevelPercent: fuelLevelPercent,
+      clearVehicle: vehicleLocalId == null,
     );
     await db.saveTransaction(updated);
     final payload = _transactionPayload(updated);
@@ -369,6 +514,12 @@ class Repository {
         'date': tx.date,
         'time': tx.time,
         'categoryLocalId': tx.categoryLocalId,
+        'vehicleLocalId': tx.vehicleLocalId,
+        'vehicleExpenseType': tx.vehicleExpenseType,
+        'odometer': tx.odometer,
+        'liters': tx.liters,
+        'fullTank': tx.fullTank,
+        'fuelLevelPercent': tx.fuelLevelPercent,
       };
 
   Future<CategoryRecord> addCategory({
@@ -426,6 +577,133 @@ class Repository {
         'icon': category.icon,
         'color': category.color,
       };
+
+  Future<List<VehicleRecord>> vehicles() => db.vehicles();
+
+  Future<List<VehicleRecord>> vehicleRecords() => db.vehicles();
+
+  Future<VehicleRecord> addVehicle(VehicleRecord draft) async {
+    final localId = 'u${_uuid.v4()}';
+    final vehicle = VehicleRecord(
+      localId: localId,
+      name: draft.name,
+      kind: draft.kind,
+      plate: draft.plate,
+      fuelType: draft.fuelType,
+      tankSize: draft.tankSize,
+      odometerStart: draft.odometerStart,
+      oilIntervalKm: draft.oilIntervalKm,
+      oilIntervalMonths: draft.oilIntervalMonths,
+    );
+    await db.saveVehicle(vehicle);
+    await db.addPending('vehicle', 'create', localId, _vehiclePayload(vehicle));
+    return vehicle;
+  }
+
+  Future<void> updateVehicle(VehicleRecord existing, VehicleRecord draft) async {
+    final updated = VehicleRecord(
+      localId: existing.localId,
+      serverId: existing.serverId,
+      name: draft.name,
+      kind: draft.kind,
+      plate: draft.plate,
+      fuelType: draft.fuelType,
+      tankSize: draft.tankSize,
+      odometerStart: draft.odometerStart,
+      oilIntervalKm: draft.oilIntervalKm,
+      oilIntervalMonths: draft.oilIntervalMonths,
+    );
+    await db.saveVehicle(updated);
+    final pendingCreate = await db.pendingCreateFor('vehicle', existing.localId);
+    if (pendingCreate != null) {
+      await db.updatePendingPayload(pendingCreate, _vehiclePayload(updated));
+    } else {
+      await db.deletePendingForLocal('vehicle', existing.localId);
+      await db.addPending('vehicle', 'update', existing.localId, _vehiclePayload(updated));
+    }
+  }
+
+  Future<void> deleteVehicle(VehicleRecord vehicle) async {
+    final pendingCreate = await db.pendingCreateFor('vehicle', vehicle.localId);
+    if (pendingCreate != null) {
+      await db.deletePendingForLocal('vehicle', vehicle.localId);
+      await db.removeVehicleLinks(vehicle.localId);
+      await db.setVehicleDeleted(vehicle.localId, true);
+      return;
+    }
+    await db.removeVehicleLinks(vehicle.localId);
+    await db.setVehicleDeleted(vehicle.localId, true);
+    await db.deletePendingForLocal('vehicle', vehicle.localId);
+    await db.addPending('vehicle', 'delete', vehicle.localId, const {});
+  }
+
+  Future<void> setCategoryVehicle(CategoryRecord category, String? vehicleLocalId) async {
+    await db.setCategoryVehicle(category.localId, vehicleLocalId);
+    final updated = await db.categoryByLocalId(category.localId);
+    if (updated == null) return;
+    final payload = _categoryPayload(updated);
+    final pendingCreate = await db.pendingCreateFor('category', updated.localId);
+    if (pendingCreate != null) {
+      await db.updatePendingPayload(pendingCreate, payload);
+    } else {
+      await db.deletePendingForLocal('category', updated.localId);
+      await db.addPending('category', 'update', updated.localId, payload);
+    }
+  }
+
+  Map<String, dynamic> _vehiclePayload(VehicleRecord vehicle) => {
+        'name': vehicle.name,
+        'kind': vehicle.kind,
+        'plate': vehicle.plate,
+        'fuelType': vehicle.fuelType,
+        'tankSize': vehicle.tankSize,
+        'odometerStart': vehicle.odometerStart,
+        'oilIntervalKm': vehicle.oilIntervalKm,
+        'oilIntervalMonths': vehicle.oilIntervalMonths,
+      };
+
+  Future<VehicleSummary> vehicleSummary(String vehicleLocalId) async {
+    final all = await db.transactions();
+    var fuelCount = 0;
+    var fuelCost = 0;
+    var totalCost = 0;
+    var totalLiters = 0.0;
+    var lastOdometer = 0;
+    var lastFuelOdometer = 0;
+    var lastFuelLevel = 0;
+    var seenFuel = false;
+    final vehicle = await db.vehicleByLocalId(vehicleLocalId);
+    lastOdometer = vehicle?.odometerStart ?? 0;
+    for (final tx in all) {
+      if (tx.vehicleLocalId != vehicleLocalId) continue;
+      totalCost += tx.amount;
+      if (tx.odometer != null && tx.odometer! > lastOdometer) lastOdometer = tx.odometer!;
+      if (tx.vehicleExpenseType == 'fuel') {
+        fuelCount++;
+        fuelCost += tx.amount;
+        totalLiters += tx.liters ?? 0;
+        if (!seenFuel) {
+          if (tx.odometer != null) lastFuelOdometer = tx.odometer!;
+          lastFuelLevel = (tx.fuelLevelPercent ?? 0).round();
+          seenFuel = true;
+        }
+      }
+    }
+    return VehicleSummary(
+      fuelCount: fuelCount,
+      fuelCost: fuelCost,
+      totalCost: totalCost,
+      lastOdometer: lastOdometer,
+      lastFuelOdometer: lastFuelOdometer,
+      totalLiters: totalLiters,
+      lastFuelLevel: lastFuelLevel,
+    );
+  }
+
+  Future<List<TransactionRecord>> vehicleTransactions(String vehicleLocalId) async {
+    final all = await db.transactions();
+    return all.where((tx) => tx.vehicleLocalId == vehicleLocalId).toList();
+  }
 
   Future<void> setBudget({
     required CategoryRecord category,

@@ -183,8 +183,18 @@ class ApiClient {
   Future<Map<String, dynamic>> updateBudget(Map<String, dynamic> body) =>
       _request('PUT', 'budgets', body: body);
 
-  Future<Map<String, dynamic>> updateSettings(int fiscalStartDay) =>
-      _request('PUT', 'settings', body: {'fiscalStartDay': fiscalStartDay});
+  Future<Map<String, dynamic>> updateSettings(Map<String, dynamic> body) =>
+      _request('PUT', 'settings', body: body);
+
+  Future<Map<String, dynamic>> vehicles() => _request('GET', 'vehicles');
+
+  Future<Map<String, dynamic>> createVehicle(Map<String, dynamic> body) =>
+      _request('POST', 'vehicles', body: body);
+
+  Future<Map<String, dynamic>> updateVehicle(int id, Map<String, dynamic> body) =>
+      _request('PUT', 'vehicles/$id', body: body);
+
+  Future<void> deleteVehicle(int id) => _request('DELETE', 'vehicles/$id');
 
   Future<Map<String, dynamic>> exportCsv() => _request('GET', 'transactions/export');
 

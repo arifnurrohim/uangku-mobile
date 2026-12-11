@@ -1,8 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../core/app_text.dart';
+import '../core/i18n.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../core/format.dart';
+import '../core/vehicles.dart';
 import '../models.dart';
 import '../state/app_state.dart';
 import 'widgets.dart';
@@ -20,11 +23,15 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
   final _formKey = GlobalKey<FormState>();
   final _amount = TextEditingController();
   final _note = TextEditingController();
+  final _odometer = TextEditingController();
+  final _liters = TextEditingController();
 
   late String _type;
   late DateTime _date;
   late TimeOfDay _time;
   String? _categoryId;
+  String _vehicleExpenseType = 'other';
+  double _fuelLevel = 100;
   bool _busy = false;
 
   bool get _editing => widget.existing != null;
@@ -44,6 +51,11 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
     if (existing != null) {
       _amount.text = existing.amount.toString();
       _note.text = existing.note;
+      _vehicleExpenseType =
+          existing.vehicleExpenseType.isEmpty ? 'other' : existing.vehicleExpenseType;
+      _odometer.text = existing.odometer?.toString() ?? '';
+      _liters.text = existing.liters?.toString() ?? '';
+      _fuelLevel = existing.fuelLevelPercent ?? 100;
     }
   }
 
@@ -51,6 +63,8 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
   void dispose() {
     _amount.dispose();
     _note.dispose();
+    _odometer.dispose();
+    _liters.dispose();
     super.dispose();
   }
 
@@ -79,6 +93,17 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
       }
       final dateString = '${_date.year}-${pad2(_date.month)}-${pad2(_date.day)}';
       final timeString = '${pad2(_time.hour)}:${pad2(_time.minute)}';
+      final showVehicle = _type == 'expense' && category?.vehicleLocalId != null;
+      if (showVehicle && _vehicleExpenseType == 'fuel') {
+        final liters = double.tryParse(_liters.text.replaceAll(',', '.')) ?? 0;
+        if (liters <= 0) {
+          _showError('Jumlah liter wajib diisi untuk bahan bakar.');
+          setState(() => _busy = false);
+          return;
+        }
+      }
+      final odometer = int.tryParse(_odometer.text);
+      final liters = double.tryParse(_liters.text.replaceAll(',', '.'));
       final state = context.read<AppState>();
       if (_editing) {
         await state.updateTransaction(
@@ -89,6 +114,13 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
           date: dateString,
           time: timeString,
           category: category,
+          vehicleLocalId: showVehicle ? category!.vehicleLocalId : null,
+          vehicleExpenseType: showVehicle ? _vehicleExpenseType : '',
+          odometer: showVehicle ? odometer : null,
+          liters: showVehicle && _vehicleExpenseType == 'fuel' ? liters : null,
+          fullTank: showVehicle && _vehicleExpenseType == 'fuel' && _fuelLevel >= 100,
+          fuelLevelPercent:
+              showVehicle && _vehicleExpenseType == 'fuel' ? _fuelLevel : null,
         );
       } else {
         await state.addTransaction(
@@ -98,6 +130,13 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
           date: dateString,
           time: timeString,
           category: category,
+          vehicleLocalId: showVehicle ? category!.vehicleLocalId : null,
+          vehicleExpenseType: showVehicle ? _vehicleExpenseType : '',
+          odometer: showVehicle ? odometer : null,
+          liters: showVehicle && _vehicleExpenseType == 'fuel' ? liters : null,
+          fullTank: showVehicle && _vehicleExpenseType == 'fuel' && _fuelLevel >= 100,
+          fuelLevelPercent:
+              showVehicle && _vehicleExpenseType == 'fuel' ? _fuelLevel : null,
         );
       }
       if (mounted) Navigator.of(context).pop(true);
@@ -140,6 +179,8 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    final appState = context.read<AppState>();
+    final showTime = _editing || appState.transactionTimeEnabled;
     return Scaffold(
       appBar: AppBar(
         title: Text(_editing ? 'Edit transaksi' : 'Catat transaksi'),
@@ -148,12 +189,12 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
             IconButton(
               onPressed: _busy ? null : _delete,
               icon: const Icon(Icons.delete_outline_rounded),
-              tooltip: 'Hapus',
+              tooltip: tr('Hapus'),
             ),
         ],
       ),
       body: FutureBuilder<List<CategoryRecord>>(
-        future: context.read<AppState>().categories(),
+        future: appState.categories(),
         builder: (context, snapshot) {
           final categories = snapshot.data ?? const <CategoryRecord>[];
           if (snapshot.connectionState == ConnectionState.waiting) {
@@ -197,14 +238,14 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-                  decoration: const InputDecoration(
-                    labelText: 'Nominal',
+                  decoration: InputDecoration(
+                    labelText: tr('Nominal'),
                     prefixText: 'Rp ',
                     prefixIcon: Icon(Icons.payments_outlined),
                   ),
                   validator: (value) {
                     final amount = int.tryParse((value ?? '').replaceAll(RegExp(r'[^0-9]'), ''));
-                    if (amount == null || amount <= 0) return 'Masukkan nominal yang valid.';
+                    if (amount == null || amount <= 0) return tr('Masukkan nominal yang valid.');
                     return null;
                   },
                 ),
@@ -215,8 +256,8 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                         ? _categoryId
                         : (categories.isEmpty ? null : categories.first.localId),
                     isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Kategori',
+                    decoration: InputDecoration(
+                      labelText: tr('Kategori'),
                       prefixIcon: Icon(Icons.category_outlined),
                     ),
                     items: [
@@ -234,8 +275,16 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                           ),
                         ),
                     ],
-                    onChanged: (value) => setState(() => _categoryId = value),
-                    validator: (value) => value == null ? 'Pilih kategori.' : null,
+                    onChanged: (value) => setState(() {
+                      _categoryId = value;
+                      for (final item in categories) {
+                        if (item.localId == value) {
+                          _vehicleExpenseType = vehicleExpenseFromCategory(item.name);
+                          break;
+                        }
+                      }
+                    }),
+                    validator: (value) => value == null ? tr('Pilih kategori.') : null,
                   ),
                   if (categories.isEmpty)
                     Padding(
@@ -248,37 +297,150 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                       ),
                     ),
                   const SizedBox(height: 14),
+                  if (appState.vehicleEnabled)
+                    Builder(
+                      builder: (context) {
+                        CategoryRecord? selected;
+                        for (final item in categories) {
+                          if (item.localId == _categoryId) {
+                            selected = item;
+                            break;
+                          }
+                        }
+                        final vehicle = selected;
+                        if (vehicle?.vehicleLocalId == null) return const SizedBox.shrink();
+                        final fuel = _vehicleExpenseType == 'fuel';
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          child: SurfaceCard(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      vehicle!.vehicleKind == 'motorcycle'
+                                          ? Icons.two_wheeler_rounded
+                                          : Icons.directions_car_rounded,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          const Text(
+                                            'Kendaraan terhubung',
+                                            style: TextStyle(fontWeight: FontWeight.w700),
+                                          ),
+                                          Text(vehicle.vehicleName),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                DropdownButtonFormField<String>(
+                                  value: vehicleExpenseTypes.contains(_vehicleExpenseType)
+                                      ? _vehicleExpenseType
+                                      : 'other',
+                                  decoration: InputDecoration(
+                                    labelText: tr('Jenis biaya kendaraan'),
+                                  ),
+                                  items: [
+                                    for (final type in vehicleExpenseTypes)
+                                      DropdownMenuItem(
+                                        value: type,
+                                        child: Text(vehicleExpenseLabel(type)),
+                                      ),
+                                  ],
+                                  onChanged: (value) => setState(
+                                    () => _vehicleExpenseType = value ?? 'other',
+                                  ),
+                                ),
+                                const SizedBox(height: 10),
+                                TextFormField(
+                                  controller: _odometer,
+                                  keyboardType: TextInputType.number,
+                                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                  decoration: InputDecoration(
+                                    labelText: tr('Odometer (km)'),
+                                  ),
+                                ),
+                                if (fuel) ...[
+                                  const SizedBox(height: 10),
+                                  TextFormField(
+                                    controller: _liters,
+                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                    inputFormatters: [
+                                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                                    ],
+                                    decoration: InputDecoration(
+                                      labelText: tr('Jumlah liter'),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    '${tr('Level tangki setelah isi (%)')}: ${_fuelLevel.round()}%'
+                                    '${vehicle.vehicleTankSize > 0 ? ' (${(_fuelLevel * vehicle.vehicleTankSize / 100).toStringAsFixed(2)} L)' : ''}',
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                  Slider(
+                                    value: _fuelLevel,
+                                    min: 0,
+                                    max: 100,
+                                    divisions: 100,
+                                    label: '${_fuelLevel.round()}%',
+                                    onChanged: (value) => setState(() => _fuelLevel = value),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                 ],
-                Row(
-                  children: [
-                    Expanded(
-                      child: _PickerField(
-                        label: 'Tanggal',
-                        value: dateLabel(
-                          '${_date.year}-${pad2(_date.month)}-${pad2(_date.day)}',
+                if (showTime)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _PickerField(
+                          label: 'Tanggal',
+                          value: dateLabel(
+                            '${_date.year}-${pad2(_date.month)}-${pad2(_date.day)}',
+                          ),
+                          icon: Icons.calendar_today_outlined,
+                          onTap: _pickDate,
                         ),
-                        icon: Icons.calendar_today_outlined,
-                        onTap: _pickDate,
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _PickerField(
-                        label: 'Waktu',
-                        value: _time.format(context),
-                        icon: Icons.schedule_rounded,
-                        onTap: _pickTime,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _PickerField(
+                          label: 'Waktu',
+                          value: _time.format(context),
+                          icon: Icons.schedule_rounded,
+                          onTap: _pickTime,
+                        ),
                       ),
+                    ],
+                  )
+                else
+                  _PickerField(
+                    label: 'Tanggal',
+                    value: dateLabel(
+                      '${_date.year}-${pad2(_date.month)}-${pad2(_date.day)}',
                     ),
-                  ],
-                ),
+                    icon: Icons.calendar_today_outlined,
+                    onTap: _pickDate,
+                  ),
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _note,
                   maxLength: 200,
                   maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'Catatan (opsional)',
+                  decoration: InputDecoration(
+                    labelText: tr('Catatan (opsional)'),
                     prefixIcon: Icon(Icons.notes_rounded),
                     alignLabelWithHint: true,
                   ),
@@ -346,7 +508,7 @@ class _PickerField extends StatelessWidget {
       borderRadius: BorderRadius.circular(14),
       onTap: onTap,
       child: InputDecorator(
-        decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon)),
+        decoration: InputDecoration(labelText: tr(label), prefixIcon: Icon(icon)),
         child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
       ),
     );

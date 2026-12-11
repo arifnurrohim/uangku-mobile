@@ -4,37 +4,13 @@ import 'package:intl/intl.dart';
 
 import 'package:uangku_mobile/models.dart';
 
-const List<String> monthNames = [
-  'Januari',
-  'Februari',
-  'Maret',
-  'April',
-  'Mei',
-  'Juni',
-  'Juli',
-  'Agustus',
-  'September',
-  'Oktober',
-  'November',
-  'Desember',
-];
+import 'i18n.dart';
 
-const List<String> monthShortNames = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'Mei',
-  'Jun',
-  'Jul',
-  'Agu',
-  'Sep',
-  'Okt',
-  'Nov',
-  'Des',
-];
+List<String> get monthNames => AppLocale.monthNames;
 
-const List<String> dayShortNames = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+List<String> get monthShortNames => AppLocale.monthShortNames;
+
+List<String> get dayShortNames => AppLocale.dayShortNames;
 
 final NumberFormat _rupiah = NumberFormat.currency(
   locale: 'id_ID',

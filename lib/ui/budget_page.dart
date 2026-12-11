@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../core/app_text.dart';
+import '../core/i18n.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -144,10 +146,10 @@ class _BudgetPageState extends State<BudgetPage> {
           autofocus: true,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: const InputDecoration(
-            labelText: 'Batas anggaran',
+          decoration: InputDecoration(
+            labelText: tr('Batas anggaran'),
             prefixText: 'Rp ',
-            helperText: 'Isi 0 untuk menghapus anggaran.',
+            helperText: tr('Isi 0 untuk menghapus anggaran.'),
           ),
         ),
         actions: [

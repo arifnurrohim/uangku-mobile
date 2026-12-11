@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../core/app_text.dart';
+import '../core/i18n.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
@@ -11,6 +13,7 @@ import '../core/theme.dart';
 import '../state/app_state.dart';
 import 'categories_page.dart';
 import 'settings_page.dart';
+import 'vehicles_page.dart';
 import 'widgets.dart';
 
 class MorePage extends StatefulWidget {
@@ -74,7 +77,7 @@ class _MorePageState extends State<MorePage> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.sync_rounded),
-                tooltip: 'Sinkron sekarang',
+                tooltip: tr('Sinkron sekarang'),
               ),
             ],
           ),
@@ -96,6 +99,13 @@ class _MorePageState extends State<MorePage> {
                 subtitle: 'Atur ikon dan warna kategori',
                 onTap: () => _push(const CategoriesPage()),
               ),
+              if (state.vehicleEnabled)
+                _MenuTile(
+                  icon: Icons.directions_car_outlined,
+                  title: 'Kendaraan',
+                  subtitle: 'Catat bahan bakar, servis, dan biaya perawatan',
+                  onTap: () => _push(const VehiclesPage()),
+                ),
               _MenuTile(
                 icon: Icons.settings_outlined,
                 title: 'Pengaturan',
@@ -137,15 +147,8 @@ class _MorePageState extends State<MorePage> {
               _MenuTile(
                 icon: Icons.info_outline_rounded,
                 title: 'Tentang UangKu',
-                subtitle: 'Versi 1.0.0 · offline-first',
+                subtitle: 'Versi 0.2.2 · offline-first',
                 onTap: _about,
-              ),
-              _MenuTile(
-                icon: Icons.logout_rounded,
-                title: 'Keluar',
-                subtitle: 'Hapus sesi dan data lokal di perangkat',
-                color: Theme.of(context).colorScheme.error,
-                onTap: _logout,
               ),
             ],
           ),
@@ -257,30 +260,11 @@ class _MorePageState extends State<MorePage> {
     }
   }
 
-  Future<void> _logout() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Keluar?'),
-        content: const Text(
-          'Data lokal di perangkat akan dihapus. Pastikan semua perubahan sudah tersinkron.',
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Keluar')),
-        ],
-      ),
-    );
-    if (confirmed == true && mounted) {
-      await context.read<AppState>().logout();
-    }
-  }
-
   void _about() {
     showAboutDialog(
       context: context,
       applicationName: 'UangKu',
-      applicationVersion: '1.0.0',
+      applicationVersion: '0.2.2',
       applicationIcon: const Icon(Icons.account_balance_wallet_rounded, size: 40),
       children: const [
         Text(
@@ -297,21 +281,19 @@ class _MenuTile extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback? onTap;
-  final Color? color;
 
   const _MenuTile({
     required this.icon,
     required this.title,
     required this.subtitle,
     required this.onTap,
-    this.color,
   });
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(icon, color: color),
-      title: Text(title, style: TextStyle(fontWeight: FontWeight.w600, color: color)),
+      leading: Icon(icon),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(subtitle),
       trailing: const Icon(Icons.chevron_right_rounded),
       onTap: onTap,

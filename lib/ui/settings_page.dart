@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../core/app_text.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../core/format.dart';
+import '../core/i18n.dart';
 import '../data/api_client.dart';
 import '../state/app_state.dart';
 import 'widgets.dart';
@@ -67,14 +69,113 @@ class SettingsPage extends StatelessWidget {
           const SectionHeader(title: 'Tampilan'),
           const SizedBox(height: 8),
           SurfaceCard(
-            child: SegmentedButton<ThemeMode>(
-              segments: const [
-                ButtonSegment(value: ThemeMode.light, label: Text('Terang')),
-                ButtonSegment(value: ThemeMode.dark, label: Text('Gelap')),
-                ButtonSegment(value: ThemeMode.system, label: Text('Sistem')),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final option in const [
+                  ('system', 'Sistem'),
+                  ('light', 'Terang'),
+                  ('dark', 'Gelap'),
+                  ('catppuccin', 'Catppuccin'),
+                ])
+                  ChoiceChip(
+                    label: Text(option.$2),
+                    selected: state.themeName == option.$1,
+                    onSelected: (_) => state.setThemeName(option.$1),
+                  ),
               ],
-              selected: {state.themeMode},
-              onSelectionChanged: (value) => state.setThemeMode(value.first),
+            ),
+          ),
+          const SizedBox(height: 20),
+          const SectionHeader(title: 'Bahasa'),
+          const SizedBox(height: 8),
+          SurfaceCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Pilih bahasa tampilan aplikasi.'),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final option in const [
+                      ('id', 'Indonesia'),
+                      ('en', 'English'),
+                    ])
+                      ChoiceChip(
+                        label: Text(option.$2),
+                        selected: state.language == option.$1,
+                        onSelected: (_) => state.setLanguage(option.$1),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          const SectionHeader(title: 'Fitur'),
+          const SizedBox(height: 8),
+          SurfaceCard(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            child: Column(
+              children: [
+                SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                  secondary: const Icon(Icons.schedule_rounded),
+                  title: const Text('Input waktu transaksi'),
+                  subtitle: const Text('Tampilkan kolom waktu saat mencatat transaksi baru.'),
+                  value: state.transactionTimeEnabled,
+                  onChanged: state.setTransactionTimeEnabled,
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                  secondary: const Icon(Icons.savings_outlined),
+                  title: const Text('Anggaran'),
+                  subtitle: const Text('Tampilkan menu Anggaran di navigasi.'),
+                  value: state.budgetEnabled,
+                  onChanged: state.setBudgetEnabled,
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                  secondary: const Icon(Icons.directions_car_outlined),
+                  title: const Text('Kendaraan'),
+                  subtitle: const Text('Tampilkan menu kendaraan dan biaya kendaraan.'),
+                  value: state.vehicleEnabled,
+                  onChanged: state.setVehicleEnabled,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          const SectionHeader(title: 'Tombol tambah transaksi'),
+          const SizedBox(height: 8),
+          SurfaceCard(
+            child: SegmentedButton<String>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(
+                  value: 'header',
+                  icon: Icon(Icons.view_headline_rounded),
+                  label: Text('Header'),
+                ),
+                ButtonSegment(
+                  value: 'left',
+                  icon: Icon(Icons.arrow_back_rounded),
+                  label: Text('Kiri'),
+                ),
+                ButtonSegment(
+                  value: 'right',
+                  icon: Icon(Icons.arrow_forward_rounded),
+                  label: Text('Kanan'),
+                ),
+              ],
+              selected: {state.addButtonPosition},
+              onSelectionChanged: (value) => state.setAddButtonPosition(value.first),
             ),
           ),
           const SizedBox(height: 20),
@@ -106,6 +207,7 @@ class SettingsPage extends StatelessWidget {
                     items: const [
                       DropdownMenuItem(value: 'launch', child: Text('Saat dibuka')),
                       DropdownMenuItem(value: 'hour', child: Text('Tiap jam')),
+                      DropdownMenuItem(value: 'day', child: Text('Tiap hari')),
                       DropdownMenuItem(value: 'week', child: Text('Tiap minggu')),
                     ],
                     onChanged: (value) {
@@ -139,13 +241,63 @@ class SettingsPage extends StatelessWidget {
             icon: const Icon(Icons.sync_rounded),
             label: const Text('Sinkron sekarang'),
           ),
+          const SizedBox(height: 20),
+          const SectionHeader(title: 'Sesi'),
+          const SizedBox(height: 8),
+          SurfaceCard(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            child: ListTile(
+              leading: Icon(
+                Icons.logout_rounded,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              title: Text(
+                'Logout',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+              ),
+              subtitle: const Text('Keluar dari akun ini di perangkat ini.'),
+              onTap: () => _logout(context),
+            ),
+          ),
         ],
       ),
     );
   }
 
+  Future<void> _logout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Keluar dari akun ini?'),
+        content: const Text(
+          'Data lokal di perangkat akan dihapus. Pastikan semua perubahan sudah tersinkron.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Tidak'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Ya'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && context.mounted) {
+      await context.read<AppState>().logout();
+      if (context.mounted) {
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
+    }
+  }
+
   String _intervalLabel(String value) {
     if (value == 'hour') return 'Setiap jam saat aplikasi aktif';
+    if (value == 'day') return 'Setiap hari saat aplikasi aktif';
     if (value == 'week') return 'Setiap minggu saat aplikasi aktif';
     return 'Setiap aplikasi dibuka';
   }
@@ -167,9 +319,9 @@ class SettingsPage extends StatelessWidget {
           autofocus: true,
           keyboardType: TextInputType.number,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: const InputDecoration(
-            labelText: 'Tanggal (1–31)',
-            helperText: 'Tanggal 29–31 otomatis mengikuti akhir bulan.',
+          decoration: InputDecoration(
+            labelText: tr('Tanggal (1–31)'),
+            helperText: tr('Tanggal 29–31 otomatis mengikuti akhir bulan.'),
           ),
         ),
         actions: [
@@ -199,9 +351,9 @@ class SettingsPage extends StatelessWidget {
         content: TextField(
           controller: controller,
           keyboardType: TextInputType.url,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             hintText: ApiClient.defaultBaseUrl,
-            helperText: 'Gunakan URL HTTPS server UangKu.',
+            helperText: tr('Gunakan URL HTTPS server UangKu.'),
           ),
         ),
         actions: [

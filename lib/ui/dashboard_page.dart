@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../core/app_text.dart';
 import 'package:provider/provider.dart';
 
 import '../core/format.dart';
+import '../core/vehicles.dart';
 import '../core/theme.dart';
 import '../models.dart';
 import '../state/app_state.dart';
@@ -514,8 +516,10 @@ class _RecentRow extends StatelessWidget {
     return ListRow(
       onTap: onTap,
       leading: CategoryAvatar(
-        icon: tx.icon,
-        color: tx.color,
+        icon: tx.vehicleLocalId == null
+            ? tx.icon
+            : (tx.vehicleExpenseType == 'fuel' ? 'local_gas_station' : 'build'),
+        color: tx.vehicleLocalId == null ? tx.color : 'primary',
         size: 40,
         category: CategoryRecord(
           localId: tx.categoryLocalId ?? '',
@@ -525,7 +529,8 @@ class _RecentRow extends StatelessWidget {
         ),
       ),
       title: tx.note.isEmpty ? tx.categoryName : tx.note,
-      subtitle: '${dateLabel(tx.date)} · ${formatTime(tx.time)}',
+      subtitle: '${dateLabel(tx.date)} · ${formatTime(tx.time)}'
+          '${tx.vehicleName.isEmpty ? '' : ' · ${vehicleExpenseLabel(tx.vehicleExpenseType)} · ${tx.vehicleName}'}',
       trailing: MoneyText(
         amount: tx.amount,
         signed: true,

@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'core/app_text.dart';
 import 'package:provider/provider.dart';
 
+import 'core/i18n.dart';
 import 'core/theme.dart';
 import 'state/app_state.dart';
 import 'ui/budget_page.dart';
@@ -21,7 +23,9 @@ class UangKuApp extends StatelessWidget {
       title: 'UangKu',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(Brightness.light),
-      darkTheme: buildAppTheme(Brightness.dark),
+      darkTheme: state.themeName == 'catppuccin'
+          ? buildCatppuccinTheme()
+          : buildAppTheme(Brightness.dark),
       themeMode: state.themeMode,
       home: state.isLoggedIn ? const HomeShell() : const LoginPage(),
     );
@@ -50,14 +54,23 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
+    final showBudget = state.budgetEnabled;
+    final visibleIndices = [0, 1, 2, if (showBudget) 3, 4];
+    final effectiveIndex = !showBudget && _index == 3 ? 4 : _index;
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          _titles[_index],
+          _titles[effectiveIndex],
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         titleSpacing: 20,
         actions: [
+          if (state.addButtonPosition == 'header')
+            IconButton(
+              onPressed: _addTransaction,
+              tooltip: tr('Catat transaksi'),
+              icon: const Icon(Icons.add_rounded),
+            ),
           if (state.pending > 0)
             Padding(
               padding: const EdgeInsets.only(right: 2),
@@ -68,7 +81,7 @@ class _HomeShellState extends State<HomeShell> {
             ),
           IconButton(
             onPressed: state.syncing ? null : () => state.syncNow(),
-            tooltip: 'Sinkron sekarang',
+            tooltip: tr('Sinkron sekarang'),
             icon: state.syncing
                 ? const SizedBox(
                     width: 20,
@@ -80,40 +93,46 @@ class _HomeShellState extends State<HomeShell> {
           const SizedBox(width: 6),
         ],
       ),
-      body: IndexedStack(index: _index, children: _pages),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _addTransaction,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Catat'),
-      ),
+      body: IndexedStack(index: effectiveIndex, children: _pages),
+      floatingActionButton: state.addButtonPosition == 'header'
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: _addTransaction,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Catat'),
+            ),
+      floatingActionButtonLocation: state.addButtonPosition == 'left'
+          ? FloatingActionButtonLocation.startFloat
+          : FloatingActionButtonLocation.endFloat,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (value) => setState(() => _index = value),
-        destinations: const [
+        selectedIndex: visibleIndices.indexOf(effectiveIndex),
+        onDestinationSelected: (value) => setState(() => _index = visibleIndices[value]),
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard_rounded),
-            label: 'Ringkasan',
+            icon: const Icon(Icons.dashboard_outlined),
+            selectedIcon: const Icon(Icons.dashboard_rounded),
+            label: tr('Ringkasan'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            selectedIcon: Icon(Icons.receipt_long_rounded),
-            label: 'Riwayat',
+            icon: const Icon(Icons.receipt_long_outlined),
+            selectedIcon: const Icon(Icons.receipt_long_rounded),
+            label: tr('Riwayat'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.bar_chart_outlined),
-            selectedIcon: Icon(Icons.bar_chart_rounded),
-            label: 'Grafik',
+            icon: const Icon(Icons.bar_chart_outlined),
+            selectedIcon: const Icon(Icons.bar_chart_rounded),
+            label: tr('Grafik'),
           ),
+          if (showBudget)
+            NavigationDestination(
+              icon: const Icon(Icons.savings_outlined),
+              selectedIcon: const Icon(Icons.savings_rounded),
+              label: tr('Anggaran'),
+            ),
           NavigationDestination(
-            icon: Icon(Icons.savings_outlined),
-            selectedIcon: Icon(Icons.savings_rounded),
-            label: 'Anggaran',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.more_horiz_rounded),
-            selectedIcon: Icon(Icons.more_rounded),
-            label: 'Lainnya',
+            icon: const Icon(Icons.more_horiz_rounded),
+            selectedIcon: const Icon(Icons.more_rounded),
+            label: tr('Lainnya'),
           ),
         ],
       ),

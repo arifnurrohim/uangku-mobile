@@ -1,7 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../core/app_text.dart';
+import '../core/i18n.dart';
 import 'package:provider/provider.dart';
 
 import '../core/format.dart';
+import '../core/vehicles.dart';
 import '../models.dart';
 import '../state/app_state.dart';
 import 'transaction_form_page.dart';
@@ -60,7 +63,7 @@ class _HistoryPageState extends State<HistoryPage> {
                 controller: _search,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                  hintText: 'Cari catatan atau kategori',
+                  hintText: tr('Cari catatan atau kategori'),
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: _search.text.isEmpty
                       ? null
@@ -197,13 +200,18 @@ class _HistoryPageState extends State<HistoryPage> {
                                 ),
                               ),
                               leading: CategoryAvatar(
-                                icon: tx.icon,
-                                color: tx.color,
+                                icon: tx.vehicleLocalId == null
+                                    ? tx.icon
+                                    : (tx.vehicleExpenseType == 'fuel'
+                                        ? 'local_gas_station'
+                                        : 'build'),
+                                color: tx.vehicleLocalId == null ? tx.color : 'primary',
                                 size: 40,
                               ),
                               title: tx.note.isEmpty ? tx.categoryName : tx.note,
                               subtitle:
-                                  '${tx.categoryName} · ${formatTime(tx.time).isEmpty ? 'Tanpa jam' : formatTime(tx.time)}',
+                                  '${tx.categoryName} · ${formatTime(tx.time).isEmpty ? 'Tanpa jam' : formatTime(tx.time)}'
+                                  '${tx.vehicleName.isEmpty ? '' : ' · ${vehicleExpenseLabel(tx.vehicleExpenseType)} · ${tx.vehicleName}'}',
                               trailing: MoneyText(
                                 amount: tx.amount,
                                 signed: true,

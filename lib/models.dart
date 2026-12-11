@@ -6,6 +6,11 @@ class CategoryRecord {
   final String color;
   final int sortOrder;
   final bool deleted;
+  final String? vehicleLocalId;
+  final String vehicleName;
+  final String vehicleKind;
+  final double vehicleTankSize;
+  final String vehicleFuelType;
 
   const CategoryRecord({
     required this.localId,
@@ -15,6 +20,11 @@ class CategoryRecord {
     required this.color,
     this.sortOrder = 0,
     this.deleted = false,
+    this.vehicleLocalId,
+    this.vehicleName = '',
+    this.vehicleKind = '',
+    this.vehicleTankSize = 0,
+    this.vehicleFuelType = '',
   });
 
   factory CategoryRecord.fromMap(Map<String, dynamic> map) => CategoryRecord(
@@ -25,6 +35,11 @@ class CategoryRecord {
         color: (map['color'] as String?) ?? 'primary',
         sortOrder: (map['sort_order'] as int?) ?? 0,
         deleted: (map['deleted'] as int? ?? 0) == 1,
+        vehicleLocalId: map['vehicle_local_id'] as String?,
+        vehicleName: (map['vehicle_name'] as String?) ?? '',
+        vehicleKind: (map['vehicle_kind'] as String?) ?? '',
+        vehicleTankSize: (map['vehicle_tank_size'] as num?)?.toDouble() ?? 0,
+        vehicleFuelType: (map['vehicle_fuel_type'] as String?) ?? '',
       );
 
   CategoryRecord copyWith({
@@ -34,6 +49,8 @@ class CategoryRecord {
     int? sortOrder,
     int? serverId,
     bool? deleted,
+    String? vehicleLocalId,
+    bool clearVehicle = false,
   }) =>
       CategoryRecord(
         localId: localId,
@@ -43,6 +60,11 @@ class CategoryRecord {
         color: color ?? this.color,
         sortOrder: sortOrder ?? this.sortOrder,
         deleted: deleted ?? this.deleted,
+        vehicleLocalId: clearVehicle ? null : (vehicleLocalId ?? this.vehicleLocalId),
+        vehicleName: clearVehicle ? '' : vehicleName,
+        vehicleKind: clearVehicle ? '' : vehicleKind,
+        vehicleTankSize: clearVehicle ? 0 : vehicleTankSize,
+        vehicleFuelType: clearVehicle ? '' : vehicleFuelType,
       );
 }
 
@@ -59,6 +81,13 @@ class TransactionRecord {
   final String categoryName;
   final String icon;
   final String color;
+  final String? vehicleLocalId;
+  final String vehicleName;
+  final String vehicleExpenseType;
+  final int? odometer;
+  final double? liters;
+  final bool fullTank;
+  final double? fuelLevelPercent;
 
   const TransactionRecord({
     required this.localId,
@@ -73,6 +102,13 @@ class TransactionRecord {
     this.categoryName = '',
     this.icon = 'category',
     this.color = 'primary',
+    this.vehicleLocalId,
+    this.vehicleName = '',
+    this.vehicleExpenseType = '',
+    this.odometer,
+    this.liters,
+    this.fullTank = true,
+    this.fuelLevelPercent,
   });
 
   factory TransactionRecord.fromMap(Map<String, dynamic> map) => TransactionRecord(
@@ -88,6 +124,13 @@ class TransactionRecord {
         categoryName: (map['category_name'] as String?) ?? '',
         icon: (map['icon'] as String?) ?? 'category',
         color: (map['color'] as String?) ?? 'primary',
+        vehicleLocalId: map['vehicle_local_id'] as String?,
+        vehicleName: (map['vehicle_name'] as String?) ?? '',
+        vehicleExpenseType: (map['vehicle_expense_type'] as String?) ?? '',
+        odometer: (map['odometer'] as num?)?.toInt(),
+        liters: (map['liters'] as num?)?.toDouble(),
+        fullTank: (map['full_tank'] as int? ?? 1) == 1,
+        fuelLevelPercent: (map['fuel_level_percent'] as num?)?.toDouble(),
       );
 
   bool get isIncome => type == 'income';
@@ -104,6 +147,14 @@ class TransactionRecord {
     String? categoryName,
     String? icon,
     String? color,
+    String? vehicleLocalId,
+    String? vehicleName,
+    String? vehicleExpenseType,
+    int? odometer,
+    double? liters,
+    bool? fullTank,
+    double? fuelLevelPercent,
+    bool clearVehicle = false,
   }) =>
       TransactionRecord(
         localId: localId,
@@ -118,7 +169,102 @@ class TransactionRecord {
         categoryName: categoryName ?? this.categoryName,
         icon: icon ?? this.icon,
         color: color ?? this.color,
+        vehicleLocalId: clearVehicle ? null : (vehicleLocalId ?? this.vehicleLocalId),
+        vehicleName: clearVehicle ? '' : (vehicleName ?? this.vehicleName),
+        vehicleExpenseType: clearVehicle ? '' : (vehicleExpenseType ?? this.vehicleExpenseType),
+        odometer: clearVehicle ? null : (odometer ?? this.odometer),
+        liters: clearVehicle ? null : (liters ?? this.liters),
+        fullTank: clearVehicle ? true : (fullTank ?? this.fullTank),
+        fuelLevelPercent: clearVehicle ? null : (fuelLevelPercent ?? this.fuelLevelPercent),
       );
+}
+
+class VehicleRecord {
+  final String localId;
+  final int? serverId;
+  final String name;
+  final String kind;
+  final String plate;
+  final String fuelType;
+  final double tankSize;
+  final int odometerStart;
+  final int oilIntervalKm;
+  final int oilIntervalMonths;
+  final bool deleted;
+
+  const VehicleRecord({
+    required this.localId,
+    this.serverId,
+    required this.name,
+    this.kind = 'car',
+    this.plate = '',
+    this.fuelType = 'gasoline',
+    this.tankSize = 0,
+    this.odometerStart = 0,
+    this.oilIntervalKm = 5000,
+    this.oilIntervalMonths = 6,
+    this.deleted = false,
+  });
+
+  factory VehicleRecord.fromMap(Map<String, dynamic> map) => VehicleRecord(
+        localId: map['local_id'] as String,
+        serverId: map['server_id'] as int?,
+        name: (map['name'] as String?) ?? '',
+        kind: (map['kind'] as String?) ?? 'car',
+        plate: (map['plate'] as String?) ?? '',
+        fuelType: (map['fuel_type'] as String?) ?? 'gasoline',
+        tankSize: (map['tank_size'] as num?)?.toDouble() ?? 0,
+        odometerStart: (map['odometer_start'] as int?) ?? 0,
+        oilIntervalKm: (map['oil_interval_km'] as int?) ?? 5000,
+        oilIntervalMonths: (map['oil_interval_months'] as int?) ?? 6,
+        deleted: (map['deleted'] as int? ?? 0) == 1,
+      );
+
+  VehicleRecord copyWith({
+    int? serverId,
+    String? name,
+    String? kind,
+    String? plate,
+    String? fuelType,
+    double? tankSize,
+    int? odometerStart,
+    int? oilIntervalKm,
+    int? oilIntervalMonths,
+    bool? deleted,
+  }) =>
+      VehicleRecord(
+        localId: localId,
+        serverId: serverId ?? this.serverId,
+        name: name ?? this.name,
+        kind: kind ?? this.kind,
+        plate: plate ?? this.plate,
+        fuelType: fuelType ?? this.fuelType,
+        tankSize: tankSize ?? this.tankSize,
+        odometerStart: odometerStart ?? this.odometerStart,
+        oilIntervalKm: oilIntervalKm ?? this.oilIntervalKm,
+        oilIntervalMonths: oilIntervalMonths ?? this.oilIntervalMonths,
+        deleted: deleted ?? this.deleted,
+      );
+}
+
+class VehicleSummary {
+  final int fuelCount;
+  final int fuelCost;
+  final int totalCost;
+  final int lastOdometer;
+  final int lastFuelOdometer;
+  final double totalLiters;
+  final int lastFuelLevel;
+
+  const VehicleSummary({
+    this.fuelCount = 0,
+    this.fuelCost = 0,
+    this.totalCost = 0,
+    this.lastOdometer = 0,
+    this.lastFuelOdometer = 0,
+    this.totalLiters = 0,
+    this.lastFuelLevel = 0,
+  });
 }
 
 class BudgetRecord {

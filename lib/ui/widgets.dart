@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../core/app_text.dart';
+import '../core/i18n.dart';
 
 import '../core/format.dart';
 import '../core/theme.dart';
@@ -287,7 +289,7 @@ class MonthSelector extends StatelessWidget {
         IconButton(
           onPressed: onPrevious,
           icon: const Icon(Icons.chevron_left_rounded),
-          tooltip: 'Periode sebelumnya',
+          tooltip: tr('Periode sebelumnya'),
         ),
         Expanded(
           child: Column(
@@ -312,7 +314,7 @@ class MonthSelector extends StatelessWidget {
         IconButton(
           onPressed: onNext,
           icon: const Icon(Icons.chevron_right_rounded),
-          tooltip: 'Periode berikutnya',
+          tooltip: tr('Periode berikutnya'),
         ),
       ],
     );

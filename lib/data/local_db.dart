@@ -13,7 +13,7 @@ class LocalDb {
     final base = await getDatabasesPath();
     _database = await openDatabase(
       p.join(base, 'uangku_mobile.db'),
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE categories (
@@ -23,7 +23,8 @@ class LocalDb {
             icon TEXT NOT NULL DEFAULT 'category',
             color TEXT NOT NULL DEFAULT 'primary',
             sort_order INTEGER NOT NULL DEFAULT 0,
-            deleted INTEGER NOT NULL DEFAULT 0
+            deleted INTEGER NOT NULL DEFAULT 0,
+            vehicle_local_id TEXT
           )
         ''');
         await db.execute('''
@@ -37,7 +38,13 @@ class LocalDb {
             date TEXT NOT NULL,
             time TEXT NOT NULL DEFAULT '',
             deleted INTEGER NOT NULL DEFAULT 0,
-            created_at TEXT NOT NULL
+            created_at TEXT NOT NULL,
+            vehicle_local_id TEXT,
+            vehicle_expense_type TEXT NOT NULL DEFAULT '',
+            odometer INTEGER,
+            liters REAL,
+            full_tank INTEGER NOT NULL DEFAULT 1,
+            fuel_level_percent REAL
           )
         ''');
         await db.execute('''
@@ -67,8 +74,49 @@ class LocalDb {
             value TEXT NOT NULL
           )
         ''');
+        await db.execute('''
+          CREATE TABLE vehicles (
+            local_id TEXT PRIMARY KEY,
+            server_id INTEGER UNIQUE,
+            name TEXT NOT NULL,
+            kind TEXT NOT NULL DEFAULT 'car',
+            plate TEXT NOT NULL DEFAULT '',
+            fuel_type TEXT NOT NULL DEFAULT 'gasoline',
+            tank_size REAL NOT NULL DEFAULT 0,
+            odometer_start INTEGER NOT NULL DEFAULT 0,
+            oil_interval_km INTEGER NOT NULL DEFAULT 5000,
+            oil_interval_months INTEGER NOT NULL DEFAULT 6,
+            deleted INTEGER NOT NULL DEFAULT 0
+          )
+        ''');
         await db.execute('CREATE INDEX idx_transactions_date ON transactions(date)');
         await db.execute('CREATE INDEX idx_pending_local ON pending_ops(local_id)');
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await db.execute('ALTER TABLE categories ADD COLUMN vehicle_local_id TEXT');
+          await db.execute("ALTER TABLE transactions ADD COLUMN vehicle_local_id TEXT");
+          await db.execute("ALTER TABLE transactions ADD COLUMN vehicle_expense_type TEXT NOT NULL DEFAULT ''");
+          await db.execute('ALTER TABLE transactions ADD COLUMN odometer INTEGER');
+          await db.execute('ALTER TABLE transactions ADD COLUMN liters REAL');
+          await db.execute('ALTER TABLE transactions ADD COLUMN full_tank INTEGER NOT NULL DEFAULT 1');
+          await db.execute('ALTER TABLE transactions ADD COLUMN fuel_level_percent REAL');
+          await db.execute('''
+            CREATE TABLE IF NOT EXISTS vehicles (
+              local_id TEXT PRIMARY KEY,
+              server_id INTEGER UNIQUE,
+              name TEXT NOT NULL,
+              kind TEXT NOT NULL DEFAULT 'car',
+              plate TEXT NOT NULL DEFAULT '',
+              fuel_type TEXT NOT NULL DEFAULT 'gasoline',
+              tank_size REAL NOT NULL DEFAULT 0,
+              odometer_start INTEGER NOT NULL DEFAULT 0,
+              oil_interval_km INTEGER NOT NULL DEFAULT 5000,
+              oil_interval_months INTEGER NOT NULL DEFAULT 6,
+              deleted INTEGER NOT NULL DEFAULT 0
+            )
+          ''');
+        }
       },
     );
     return _database!;
@@ -108,35 +156,135 @@ class LocalDb {
     await db.transaction((txn) async {
       await txn.delete('transactions');
       await txn.delete('budgets');
+      await txn.delete('vehicles');
       await txn.delete('categories');
       await txn.delete('pending_ops');
       await txn.delete(
         'meta',
-        where: "key IN ('username','userId','lastSync','fiscalStartDay','period','tokenExpires')",
+        where: "key IN ('username','userId','lastSync','fiscalStartDay','period','tokenExpires','transactionTimeEnabled','addButtonPosition','budgetEnabled','vehicleEnabled','language')",
       );
     });
   }
 
   Future<List<CategoryRecord>> categories({bool includeDeleted = false}) async {
     final db = await database;
-    final rows = await db.query(
-      'categories',
-      where: includeDeleted ? null : 'deleted = 0',
-      orderBy: 'sort_order ASC, local_id ASC',
-    );
+    final rows = await db.rawQuery('''
+      SELECT c.*, v.name AS vehicle_name, v.kind AS vehicle_kind,
+             v.tank_size AS vehicle_tank_size, v.fuel_type AS vehicle_fuel_type
+        FROM categories c
+        LEFT JOIN vehicles v ON v.local_id = c.vehicle_local_id
+       ${includeDeleted ? '' : 'WHERE c.deleted = 0'}
+       ORDER BY c.sort_order ASC, c.local_id ASC
+    ''');
     return rows.map(CategoryRecord.fromMap).toList();
   }
 
   Future<List<TransactionRecord>> transactions({bool includeDeleted = false}) async {
     final db = await database;
     final rows = await db.rawQuery('''
-      SELECT t.*, c.name AS category_name, c.icon, c.color
+      SELECT t.*, c.name AS category_name, c.icon, c.color,
+             v.name AS vehicle_name
         FROM transactions t
         LEFT JOIN categories c ON c.local_id = t.category_local_id
+        LEFT JOIN vehicles v ON v.local_id = t.vehicle_local_id
        ${includeDeleted ? '' : 'WHERE t.deleted = 0'}
        ORDER BY t.date DESC, t.created_at DESC
     ''');
     return rows.map(TransactionRecord.fromMap).toList();
+  }
+
+  Future<List<VehicleRecord>> vehicles({bool includeDeleted = false}) async {
+    final db = await database;
+    final rows = await db.query(
+      'vehicles',
+      where: includeDeleted ? null : 'deleted = 0',
+      orderBy: 'name ASC, local_id ASC',
+    );
+    return rows.map(VehicleRecord.fromMap).toList();
+  }
+
+  Future<VehicleRecord?> vehicleByLocalId(String localId) async {
+    final db = await database;
+    final rows = await db.query('vehicles', where: 'local_id = ?', whereArgs: [localId], limit: 1);
+    return rows.isEmpty ? null : VehicleRecord.fromMap(rows.first);
+  }
+
+  Future<void> saveVehicle(VehicleRecord vehicle) async {
+    final db = await database;
+    await db.insert(
+      'vehicles',
+      {
+        'local_id': vehicle.localId,
+        'server_id': vehicle.serverId,
+        'name': vehicle.name,
+        'kind': vehicle.kind,
+        'plate': vehicle.plate,
+        'fuel_type': vehicle.fuelType,
+        'tank_size': vehicle.tankSize,
+        'odometer_start': vehicle.odometerStart,
+        'oil_interval_km': vehicle.oilIntervalKm,
+        'oil_interval_months': vehicle.oilIntervalMonths,
+        'deleted': vehicle.deleted ? 1 : 0,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> setVehicleDeleted(String localId, bool deleted) async {
+    final db = await database;
+    await db.update(
+      'vehicles',
+      {'deleted': deleted ? 1 : 0},
+      where: 'local_id = ?',
+      whereArgs: [localId],
+    );
+  }
+
+  Future<void> removeVehicleLinks(String localId) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      await txn.update(
+        'categories',
+        {'vehicle_local_id': null},
+        where: 'vehicle_local_id = ?',
+        whereArgs: [localId],
+      );
+      await txn.delete('transactions', where: 'vehicle_local_id = ?', whereArgs: [localId]);
+    });
+  }
+
+  Future<void> setCategoryVehicle(String categoryLocalId, String? vehicleLocalId) async {
+    final db = await database;
+    await db.update(
+      'categories',
+      {'vehicle_local_id': vehicleLocalId},
+      where: 'local_id = ?',
+      whereArgs: [categoryLocalId],
+    );
+  }
+
+  Future<void> replaceVehicles(List<dynamic> data) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      await txn.delete('vehicles');
+      for (final item in data) {
+        final v = item as Map<String, dynamic>;
+        final id = v['id'] as int;
+        await txn.insert('vehicles', {
+          'local_id': 'v$id',
+          'server_id': id,
+          'name': v['name'] as String? ?? '',
+          'kind': v['kind'] as String? ?? 'car',
+          'plate': v['plate'] as String? ?? '',
+          'fuel_type': v['fuelType'] as String? ?? 'gasoline',
+          'tank_size': (v['tankSize'] as num?)?.toDouble() ?? 0,
+          'odometer_start': v['odometerStart'] as int? ?? 0,
+          'oil_interval_km': v['oilIntervalKm'] as int? ?? 5000,
+          'oil_interval_months': v['oilIntervalMonths'] as int? ?? 6,
+          'deleted': 0,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+    });
   }
 
   Future<List<BudgetRecord>> budgets({bool includeDeleted = false}) async {
@@ -151,22 +299,36 @@ class LocalDb {
 
   Future<CategoryRecord?> categoryByLocalId(String localId) async {
     final db = await database;
-    final rows = await db.query('categories', where: 'local_id = ?', whereArgs: [localId], limit: 1);
+    final rows = await db.rawQuery('''
+      SELECT c.*, v.name AS vehicle_name, v.kind AS vehicle_kind,
+             v.tank_size AS vehicle_tank_size, v.fuel_type AS vehicle_fuel_type
+        FROM categories c
+        LEFT JOIN vehicles v ON v.local_id = c.vehicle_local_id
+       WHERE c.local_id = ? LIMIT 1
+    ''', [localId]);
     return rows.isEmpty ? null : CategoryRecord.fromMap(rows.first);
   }
 
   Future<CategoryRecord?> categoryByServerId(int serverId) async {
     final db = await database;
-    final rows = await db.query('categories', where: 'server_id = ?', whereArgs: [serverId], limit: 1);
+    final rows = await db.rawQuery('''
+      SELECT c.*, v.name AS vehicle_name, v.kind AS vehicle_kind,
+             v.tank_size AS vehicle_tank_size, v.fuel_type AS vehicle_fuel_type
+        FROM categories c
+        LEFT JOIN vehicles v ON v.local_id = c.vehicle_local_id
+       WHERE c.server_id = ? LIMIT 1
+    ''', [serverId]);
     return rows.isEmpty ? null : CategoryRecord.fromMap(rows.first);
   }
 
   Future<TransactionRecord?> transactionByLocalId(String localId) async {
     final db = await database;
     final rows = await db.rawQuery('''
-      SELECT t.*, c.name AS category_name, c.icon, c.color
+      SELECT t.*, c.name AS category_name, c.icon, c.color,
+             v.name AS vehicle_name
         FROM transactions t
         LEFT JOIN categories c ON c.local_id = t.category_local_id
+        LEFT JOIN vehicles v ON v.local_id = t.vehicle_local_id
        WHERE t.local_id = ?
        LIMIT 1
     ''', [localId]);
@@ -202,6 +364,7 @@ class LocalDb {
         'color': category.color,
         'sort_order': category.sortOrder,
         'deleted': category.deleted ? 1 : 0,
+        'vehicle_local_id': category.vehicleLocalId,
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
@@ -222,6 +385,12 @@ class LocalDb {
         'time': tx.time,
         'deleted': tx.deleted ? 1 : 0,
         'created_at': DateTime.now().toIso8601String(),
+        'vehicle_local_id': tx.vehicleLocalId,
+        'vehicle_expense_type': tx.vehicleExpenseType,
+        'odometer': tx.odometer,
+        'liters': tx.liters,
+        'full_tank': tx.fullTank ? 1 : 0,
+        'fuel_level_percent': tx.fuelLevelPercent,
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );
@@ -377,22 +546,39 @@ class LocalDb {
     );
   }
 
-  Future<void> saveSettingsPending(int fiscalStartDay) async {
+  Future<void> saveSettingsPending({
+    required int fiscalStartDay,
+    required bool transactionTimeEnabled,
+    required String addButtonPosition,
+    required bool budgetEnabled,
+    required bool vehicleEnabled,
+    required String language,
+  }) async {
     final db = await database;
+    final payload = {
+      'fiscalStartDay': fiscalStartDay,
+      'transactionTimeEnabled': transactionTimeEnabled,
+      'addButtonPosition': addButtonPosition,
+      'budgetEnabled': budgetEnabled,
+      'vehicleEnabled': vehicleEnabled,
+      'language': language,
+    };
     await db.transaction((txn) async {
       await txn.delete('pending_ops', where: "entity = 'settings'");
       await txn.insert('pending_ops', {
         'entity': 'settings',
         'op': 'update',
         'local_id': 'settings',
-        'payload': jsonEncode({'fiscalStartDay': fiscalStartDay}),
+        'payload': jsonEncode(payload),
         'created_at': DateTime.now().millisecondsSinceEpoch,
       });
-      await txn.insert(
-        'meta',
-        {'key': 'fiscalStartDay', 'value': fiscalStartDay.toString()},
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+      for (final entry in payload.entries) {
+        await txn.insert(
+          'meta',
+          {'key': entry.key, 'value': entry.value.toString()},
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
     });
   }
 
@@ -419,6 +605,7 @@ class LocalDb {
           'color': cat['color'] as String? ?? 'primary',
           'sort_order': cat['sortOrder'] as int? ?? 0,
           'deleted': 0,
+          'vehicle_local_id': cat['vehicleId'] == null ? null : 'v${cat['vehicleId']}',
         });
       }
 
@@ -438,6 +625,12 @@ class LocalDb {
           'time': tx['time'] as String? ?? '',
           'deleted': 0,
           'created_at': createdAt,
+          'vehicle_local_id': tx['vehicleId'] == null ? null : 'v${tx['vehicleId']}',
+          'vehicle_expense_type': tx['vehicleExpenseType'] as String? ?? '',
+          'odometer': tx['odometer'] as int?,
+          'liters': (tx['liters'] as num?)?.toDouble(),
+          'full_tank': tx['fullTank'] == false ? 0 : 1,
+          'fuel_level_percent': (tx['fuelLevelPercent'] as num?)?.toDouble(),
         });
       }
 
@@ -456,9 +649,39 @@ class LocalDb {
       }
 
       final fiscalStart = settings['fiscalStartDay'] as int? ?? 1;
+      final transactionTimeEnabled = settings['transactionTimeEnabled'] == true;
+      final addButtonPosition = settings['addButtonPosition'] as String? ?? 'header';
+      final budgetEnabled = settings['budgetEnabled'] != false;
+      final vehicleEnabled = settings['vehicleEnabled'] == true;
+      final language = settings['language'] == 'en' ? 'en' : 'id';
       await txn.insert(
         'meta',
         {'key': 'fiscalStartDay', 'value': fiscalStart.toString()},
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      await txn.insert(
+        'meta',
+        {'key': 'transactionTimeEnabled', 'value': transactionTimeEnabled ? '1' : '0'},
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      await txn.insert(
+        'meta',
+        {'key': 'addButtonPosition', 'value': addButtonPosition},
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      await txn.insert(
+        'meta',
+        {'key': 'budgetEnabled', 'value': budgetEnabled ? '1' : '0'},
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      await txn.insert(
+        'meta',
+        {'key': 'vehicleEnabled', 'value': vehicleEnabled ? '1' : '0'},
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
+      await txn.insert(
+        'meta',
+        {'key': 'language', 'value': language},
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
       if (settings['period'] is String) {

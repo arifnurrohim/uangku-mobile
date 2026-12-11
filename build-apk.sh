@@ -51,9 +51,15 @@ set +a
 (
   cd "$BUILD_DIR"
   flutter pub get
-  flutter build apk --release
+  flutter build apk --release --split-per-abi \
+    --target-platform android-arm,android-arm64
 )
 
-cp "$BUILD_DIR/build/app/outputs/flutter-apk/app-release.apk" "$ROOT/uangku-release.apk"
-sha256sum "$ROOT/uangku-release.apk" | tee "$ROOT/uangku-release.apk.sha256"
-echo "APK: $ROOT/uangku-release.apk"
+OUT="$BUILD_DIR/build/app/outputs/flutter-apk"
+cp "$OUT/app-armeabi-v7a-release.apk" "$ROOT/uangku-arm32-release.apk"
+cp "$OUT/app-arm64-v8a-release.apk" "$ROOT/uangku-arm64-release.apk"
+rm -f "$ROOT/uangku-release.apk" "$ROOT/uangku-release.apk.sha256"
+sha256sum "$ROOT/uangku-arm32-release.apk" | tee "$ROOT/uangku-arm32-release.apk.sha256"
+sha256sum "$ROOT/uangku-arm64-release.apk" | tee "$ROOT/uangku-arm64-release.apk.sha256"
+echo "APK arm32: $ROOT/uangku-arm32-release.apk"
+echo "APK arm64: $ROOT/uangku-arm64-release.apk"

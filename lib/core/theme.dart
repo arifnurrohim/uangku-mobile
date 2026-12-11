@@ -20,6 +20,54 @@ ThemeData buildAppTheme(Brightness brightness) {
   final card = isDark ? const Color(0xFF151E29) : Colors.white;
   final outline = isDark ? const Color(0xFF3A4554) : const Color(0xFFD9E0EA);
 
+  return _buildTheme(
+    scheme: scheme,
+    brightness: brightness,
+    background: background,
+    card: card,
+    outline: outline,
+  );
+}
+
+ThemeData buildCatppuccinTheme() {
+  const base = Color(0xFF1E1E2E);
+  const mantle = Color(0xFF181825);
+  const surface1 = Color(0xFF45475A);
+  const text = Color(0xFFCDD6F4);
+  const lavender = Color(0xFFB4BEFE);
+  const pink = Color(0xFFF5C2E7);
+  const red = Color(0xFFF38BA8);
+
+  final scheme = ColorScheme.fromSeed(
+    seedColor: lavender,
+    brightness: Brightness.dark,
+  ).copyWith(
+    primary: lavender,
+    onPrimary: base,
+    secondary: pink,
+    onSecondary: base,
+    error: red,
+    onError: base,
+    surface: base,
+    onSurface: text,
+  );
+
+  return _buildTheme(
+    scheme: scheme,
+    brightness: Brightness.dark,
+    background: base,
+    card: mantle,
+    outline: surface1,
+  );
+}
+
+ThemeData _buildTheme({
+  required ColorScheme scheme,
+  required Brightness brightness,
+  required Color background,
+  required Color card,
+  required Color outline,
+}) {
   return ThemeData(
     useMaterial3: true,
     brightness: brightness,

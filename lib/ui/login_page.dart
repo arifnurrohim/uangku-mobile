@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../core/app_text.dart';
+import '../core/i18n.dart';
 import 'package:provider/provider.dart';
 
 import '../data/api_client.dart';
@@ -147,13 +149,13 @@ class _LoginPageState extends State<LoginPage> {
                     TextFormField(
                       controller: _username,
                       textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'Username',
+                      decoration: InputDecoration(
+                        labelText: tr('Username'),
                         prefixIcon: Icon(Icons.person_outline_rounded),
                       ),
                       validator: (value) {
                         final text = value?.trim() ?? '';
-                        if (text.length < 3) return 'Username minimal 3 karakter.';
+                        if (text.length < 3) return tr('Username minimal 3 karakter.');
                         return null;
                       },
                     ),
@@ -163,7 +165,7 @@ class _LoginPageState extends State<LoginPage> {
                       obscureText: _obscure,
                       onFieldSubmitted: (_) => _submit(),
                       decoration: InputDecoration(
-                        labelText: 'Kata sandi',
+                        labelText: tr('Kata sandi'),
                         prefixIcon: const Icon(Icons.lock_outline_rounded),
                         suffixIcon: IconButton(
                           onPressed: () => setState(() => _obscure = !_obscure),
@@ -175,7 +177,7 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                       ),
                       validator: (value) {
-                        if ((value ?? '').length < 6) return 'Kata sandi minimal 6 karakter.';
+                        if ((value ?? '').length < 6) return tr('Kata sandi minimal 6 karakter.');
                         return null;
                       },
                     ),
@@ -227,15 +229,15 @@ class _LoginPageState extends State<LoginPage> {
                         TextFormField(
                           controller: _server,
                           keyboardType: TextInputType.url,
-                          decoration: const InputDecoration(
-                            labelText: 'URL API',
+                          decoration: InputDecoration(
+                            labelText: tr('URL API'),
                             prefixIcon: Icon(Icons.dns_outlined),
-                            helperText: 'Contoh: https://domainanda.my.id/api/index.php',
+                            helperText: tr('Contoh: https://domainanda.my.id/api/index.php'),
                           ),
                           validator: (value) {
                             final text = value?.trim() ?? '';
                             if (!text.startsWith('http://') && !text.startsWith('https://')) {
-                              return 'URL harus diawali http:// atau https://';
+                              return tr('URL harus diawali http:// atau https://');
                             }
                             return null;
                           },

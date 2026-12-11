@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/i18n.dart';
 import '../data/api_client.dart';
 import '../data/repository.dart';
 import '../models.dart';
@@ -17,21 +18,38 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   DateTime? lastSync;
   int pending = 0;
   int fiscalStartDay = 1;
+  bool transactionTimeEnabled = false;
+  bool budgetEnabled = true;
+  bool vehicleEnabled = false;
+  String addButtonPosition = 'header';
+  String language = 'id';
   String syncInterval = 'launch';
-  ThemeMode themeMode = ThemeMode.system;
+  String themeName = 'system';
   String baseUrl = ApiClient.defaultBaseUrl;
   String? username;
   Timer? _syncTimer;
 
   bool get isLoggedIn => status == AppStatus.loggedIn;
 
+  ThemeMode get themeMode {
+    if (themeName == 'light') return ThemeMode.light;
+    if (themeName == 'dark' || themeName == 'catppuccin') return ThemeMode.dark;
+    return ThemeMode.system;
+  }
+
   Future<void> initialize() async {
     WidgetsBinding.instance.addObserver(this);
     await repo.init();
     baseUrl = repo.baseUrl;
     fiscalStartDay = await repo.fiscalStartDay;
+    transactionTimeEnabled = await repo.transactionTimeEnabled;
+    budgetEnabled = await repo.budgetEnabled;
+    vehicleEnabled = await repo.vehicleEnabled;
+    addButtonPosition = await repo.addButtonPosition;
+    language = await repo.language;
+    AppLocale.language = language;
     syncInterval = await repo.syncInterval;
-    themeMode = _themeFromString(await repo.themeMode);
+    themeName = await repo.themeMode;
     lastSync = await repo.lastSync;
     pending = await repo.pendingCount();
 
@@ -113,6 +131,12 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> _refreshMeta() async {
     fiscalStartDay = await repo.fiscalStartDay;
+    transactionTimeEnabled = await repo.transactionTimeEnabled;
+    budgetEnabled = await repo.budgetEnabled;
+    vehicleEnabled = await repo.vehicleEnabled;
+    addButtonPosition = await repo.addButtonPosition;
+    language = await repo.language;
+    AppLocale.language = language;
     lastSync = await repo.lastSync;
     pending = await repo.pendingCount();
   }
@@ -132,6 +156,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     if (last == null) return true;
     final elapsed = DateTime.now().difference(last);
     if (syncInterval == 'hour') return elapsed >= const Duration(hours: 1);
+    if (syncInterval == 'day') return elapsed >= const Duration(days: 1);
     if (syncInterval == 'week') return elapsed >= const Duration(days: 7);
     return false;
   }
@@ -152,15 +177,59 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
-  Future<void> setThemeMode(ThemeMode mode) async {
-    themeMode = mode;
-    await repo.setThemeMode(mode.name);
+  Future<void> setThemeName(String value) async {
+    if (!const ['system', 'light', 'dark', 'catppuccin'].contains(value)) return;
+    themeName = value;
+    await repo.setThemeMode(value);
     notifyListeners();
   }
 
   Future<void> setFiscalStartDay(int day) async {
     fiscalStartDay = day.clamp(1, 31);
     await repo.setFiscalStartDay(fiscalStartDay);
+    pending = await repo.pendingCount();
+    notifyListeners();
+    unawaited(syncNow(silent: true));
+  }
+
+  Future<void> setTransactionTimeEnabled(bool value) async {
+    transactionTimeEnabled = value;
+    await repo.setTransactionTimeEnabled(value);
+    pending = await repo.pendingCount();
+    notifyListeners();
+    unawaited(syncNow(silent: true));
+  }
+
+  Future<void> setAddButtonPosition(String value) async {
+    if (!const ['header', 'left', 'right'].contains(value)) return;
+    addButtonPosition = value;
+    await repo.setAddButtonPosition(value);
+    pending = await repo.pendingCount();
+    notifyListeners();
+    unawaited(syncNow(silent: true));
+  }
+
+  Future<void> setBudgetEnabled(bool value) async {
+    budgetEnabled = value;
+    await repo.setBudgetEnabled(value);
+    pending = await repo.pendingCount();
+    notifyListeners();
+    unawaited(syncNow(silent: true));
+  }
+
+  Future<void> setVehicleEnabled(bool value) async {
+    vehicleEnabled = value;
+    await repo.setVehicleEnabled(value);
+    pending = await repo.pendingCount();
+    notifyListeners();
+    unawaited(syncNow(silent: true));
+  }
+
+  Future<void> setLanguage(String value) async {
+    if (!const ['id', 'en'].contains(value)) return;
+    language = value;
+    AppLocale.language = value;
+    await repo.setLanguage(value);
     pending = await repo.pendingCount();
     notifyListeners();
     unawaited(syncNow(silent: true));
@@ -195,6 +264,12 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     required String date,
     required String time,
     CategoryRecord? category,
+    String? vehicleLocalId,
+    String vehicleExpenseType = '',
+    int? odometer,
+    double? liters,
+    bool fullTank = true,
+    double? fuelLevelPercent,
   }) async {
     await repo.addTransaction(
       type: type,
@@ -203,6 +278,12 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       date: date,
       time: time,
       category: category,
+      vehicleLocalId: vehicleLocalId,
+      vehicleExpenseType: vehicleExpenseType,
+      odometer: odometer,
+      liters: liters,
+      fullTank: fullTank,
+      fuelLevelPercent: fuelLevelPercent,
     );
     await _afterMutation();
   }
@@ -215,6 +296,12 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     required String date,
     required String time,
     CategoryRecord? category,
+    String? vehicleLocalId,
+    String vehicleExpenseType = '',
+    int? odometer,
+    double? liters,
+    bool fullTank = true,
+    double? fuelLevelPercent,
   }) async {
     await repo.updateTransaction(
       existing,
@@ -224,12 +311,44 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       date: date,
       time: time,
       category: category,
+      vehicleLocalId: vehicleLocalId,
+      vehicleExpenseType: vehicleExpenseType,
+      odometer: odometer,
+      liters: liters,
+      fullTank: fullTank,
+      fuelLevelPercent: fuelLevelPercent,
     );
     await _afterMutation();
   }
 
   Future<void> deleteTransaction(TransactionRecord tx) async {
     await repo.deleteTransaction(tx);
+    await _afterMutation();
+  }
+
+  Future<List<VehicleRecord>> vehicles() => repo.vehicles();
+  Future<VehicleSummary> vehicleSummary(String localId) => repo.vehicleSummary(localId);
+  Future<List<TransactionRecord>> vehicleTransactions(String localId) =>
+      repo.vehicleTransactions(localId);
+
+  Future<VehicleRecord> addVehicle(VehicleRecord draft) async {
+    final vehicle = await repo.addVehicle(draft);
+    await _afterMutation();
+    return vehicle;
+  }
+
+  Future<void> updateVehicle(VehicleRecord existing, VehicleRecord draft) async {
+    await repo.updateVehicle(existing, draft);
+    await _afterMutation();
+  }
+
+  Future<void> deleteVehicle(VehicleRecord vehicle) async {
+    await repo.deleteVehicle(vehicle);
+    await _afterMutation();
+  }
+
+  Future<void> setCategoryVehicle(CategoryRecord category, String? vehicleLocalId) async {
+    await repo.setCategoryVehicle(category, vehicleLocalId);
     await _afterMutation();
   }
 
@@ -285,9 +404,4 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     return count;
   }
 
-  static ThemeMode _themeFromString(String value) {
-    if (value == 'dark') return ThemeMode.dark;
-    if (value == 'light') return ThemeMode.light;
-    return ThemeMode.system;
-  }
 }
