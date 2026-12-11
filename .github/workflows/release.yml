@@ -37,7 +37,17 @@ jobs:
             echo "::error::Tag must look like v1.2.3 (optionally v1.2.3-beta.1)."
             exit 1
           fi
-          VERSION_CODE="$(git rev-list --count HEAD)"
+          PUBSPEC_VERSION="$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | head -n1)"
+          PUBSPEC_NAME="${PUBSPEC_VERSION%%+*}"
+          VERSION_CODE="${PUBSPEC_VERSION##*+}"
+          if [ "$PUBSPEC_NAME" != "$VERSION_NAME" ]; then
+            echo "::error::Tag v$VERSION_NAME must match pubspec version $PUBSPEC_NAME."
+            exit 1
+          fi
+          if ! printf '%s' "$VERSION_CODE" | grep -Eq '^[0-9]+$'; then
+            echo "::error::pubspec.yaml must contain a numeric build number, e.g. 0.2.2+4."
+            exit 1
+          fi
           echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
           echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
           echo "Building UangKu $VERSION_NAME ($VERSION_CODE)"
