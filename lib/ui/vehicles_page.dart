@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../core/app_text.dart';
 import '../core/format.dart';
 import '../core/i18n.dart';
+import '../core/theme.dart';
 import '../core/vehicles.dart';
 import '../models.dart';
 import '../state/app_state.dart';
@@ -391,6 +392,62 @@ class VehicleDetailPage extends StatelessWidget {
                   Expanded(child: _StatCard(label: 'Odometer awal', value: '${decimalNumber(vehicle.odometerStart)} km')),
                 ],
               ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _StatCard(
+                      label: 'Rata-rata konsumsi',
+                      value: summary.averageConsumption == null
+                          ? '—'
+                          : '${summary.averageConsumption!.toStringAsFixed(2)} L/100km',
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _StatCard(
+                      label: 'Konsumsi terakhir',
+                      value: summary.lastConsumption == null
+                          ? '—'
+                          : '${summary.lastConsumption!.toStringAsFixed(2)} L/100km',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              SurfaceCard(
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.build_circle_outlined,
+                      color: summary.oilStatus == 'critical'
+                          ? Theme.of(context).colorScheme.error
+                          : summary.oilStatus == 'warning'
+                              ? warningColor(context)
+                              : Theme.of(context).colorScheme.primary,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Pengingat perawatan',
+                            style: TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(_oilTitle(summary)),
+                          if (_oilDetail(summary).isNotEmpty)
+                            Text(
+                              _oilDetail(summary),
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 18),
               const SectionHeader(title: 'Riwayat biaya'),
               const SizedBox(height: 8),
@@ -434,6 +491,45 @@ class VehicleDetailPage extends StatelessWidget {
         },
       ),
     );
+  }
+
+  String _oilTitle(VehicleSummary summary) {
+    if (summary.oilStatus == 'none') return tr('Atur interval oli');
+    if (summary.oilRemainingKm != null && summary.oilRemainingKm! <= 0) {
+      return tr('Ganti oli');
+    }
+    if (summary.oilRemainingKm != null) {
+      return tr('{km} km lagi').replaceFirst(
+        '{km}',
+        decimalNumber(summary.oilRemainingKm!),
+      );
+    }
+    if (summary.oilDaysRemaining != null && summary.oilDaysRemaining! <= 0) {
+      return tr('Ganti oli');
+    }
+    if (summary.oilDaysRemaining != null) {
+      return tr('{days} hari lagi').replaceFirst(
+        '{days}',
+        summary.oilDaysRemaining.toString(),
+      );
+    }
+    return tr('Jadwal oli');
+  }
+
+  String _oilDetail(VehicleSummary summary) {
+    final parts = <String>[];
+    if (summary.oilNextOdometer != null) {
+      parts.add(
+        tr('Target {km} km').replaceFirst(
+          '{km}',
+          decimalNumber(summary.oilNextOdometer!),
+        ),
+      );
+    }
+    if (summary.oilNextDate.isNotEmpty) {
+      parts.add(dateLabel(summary.oilNextDate));
+    }
+    return parts.join(' · ');
   }
 }
 

@@ -255,6 +255,15 @@ class VehicleSummary {
   final int lastFuelOdometer;
   final double totalLiters;
   final int lastFuelLevel;
+  final double? averageConsumption;
+  final double? lastConsumption;
+  final double? totalBurned;
+  final int? distanceTracked;
+  final int? oilNextOdometer;
+  final int? oilRemainingKm;
+  final String oilNextDate;
+  final int? oilDaysRemaining;
+  final String oilStatus;
 
   const VehicleSummary({
     this.fuelCount = 0,
@@ -264,6 +273,15 @@ class VehicleSummary {
     this.lastFuelOdometer = 0,
     this.totalLiters = 0,
     this.lastFuelLevel = 0,
+    this.averageConsumption,
+    this.lastConsumption,
+    this.totalBurned,
+    this.distanceTracked,
+    this.oilNextOdometer,
+    this.oilRemainingKm,
+    this.oilNextDate = '',
+    this.oilDaysRemaining,
+    this.oilStatus = 'none',
   });
 }
 

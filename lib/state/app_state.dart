@@ -19,13 +19,13 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   int pending = 0;
   int fiscalStartDay = 1;
   bool transactionTimeEnabled = false;
-  bool budgetEnabled = true;
+  bool budgetEnabled = false;
   bool vehicleEnabled = false;
   bool isDemo = false;
-  String addButtonPosition = 'header';
+  String addButtonPosition = 'right';
   String language = 'id';
   String syncInterval = 'launch';
-  String themeName = 'system';
+  String themeName = 'catppuccin';
   String baseUrl = ApiClient.defaultBaseUrl;
   String? username;
   Timer? _syncTimer;

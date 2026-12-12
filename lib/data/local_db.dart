@@ -650,8 +650,8 @@ class LocalDb {
 
       final fiscalStart = settings['fiscalStartDay'] as int? ?? 1;
       final transactionTimeEnabled = settings['transactionTimeEnabled'] == true;
-      final addButtonPosition = settings['addButtonPosition'] as String? ?? 'header';
-      final budgetEnabled = settings['budgetEnabled'] != false;
+      final addButtonPosition = settings['addButtonPosition'] as String? ?? 'right';
+      final budgetEnabled = settings['budgetEnabled'] == true;
       final vehicleEnabled = settings['vehicleEnabled'] == true;
       final language = settings['language'] == 'en' ? 'en' : 'id';
       await txn.insert(

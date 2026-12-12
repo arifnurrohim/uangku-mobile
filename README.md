@@ -4,7 +4,7 @@ Aplikasi Android offline-first untuk UangKu. Data disimpan di SQLite lokal,
 lalu disinkronkan ke server PHP/SQLite lewat token API.
 
 - Package Android: `app.arifnurrohim.uangku`
-- Versi saat ini: `0.2.3`
+- Versi saat ini: `0.2.4`
 - Unduhan APK: [GitHub Releases](https://github.com/arifnurrohim/uangku-mobile/releases)
 
 ## Fitur
@@ -22,7 +22,8 @@ lalu disinkronkan ke server PHP/SQLite lewat token API.
   (header/kiri/kanan), menu anggaran, dan menu kendaraan, tersinkron dengan server.
 - Pilihan bahasa **Indonesia/English** dengan terjemahan UI dan format tanggal.
 - Modul kendaraan: tambah/edit/hapus kendaraan, hubungkan kategori ke kendaraan,
-  catat BBM/servis/odometer, serta ringkasan biaya kendaraan.
+  catat BBM/servis/odometer, konsumsi L/100km, pengingat oli, serta
+  ringkasan biaya kendaraan.
 
 ## Build APK
 

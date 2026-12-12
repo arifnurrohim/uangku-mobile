@@ -34,6 +34,22 @@ const _categoryIcons = [
   'electric_bolt',
 ];
 
+const _categoryEmojis = [
+  '🍚', '🍜', '🍔', '🍕', '🍟', '🍱', '🥗', '🍎', '🥦', '☕️', '🥤', '🍰',
+  '🛒', '🛍️', '👕', '👟', '👜', '🎁',
+  '⛽️', '🚗', '🏍️', '🚌', '🚕', '🅿️', '🎫', '🚲️',
+  '💡', '💧', '🔥', '📱', '🌐', '🔋',
+  '🏠', '🛋️', '🧹', '🧰',
+  '🏥', '💊', '🩺', '🦷', '🧼',
+  '🏋️', '🚴', '🧘',
+  '🎓️', '📚️', '✏️', '🎒', '🏫',
+  '🎬', '🎮️', '🎵', '🎟️',
+  '✈️', '🏨', '🧳', '🏖️', '⛺️',
+  '👶', '🧸', '🐶', '🐱',
+  '🏦', '💳️', '💰️', '🪙', '🧾', '📈', '💼', '💻️',
+  '🤝', '❤️', '🎉', '🛡️',
+];
+
 const _categoryColors = ['primary', 'secondary', 'success', 'warning'];
 
 class CategoriesPage extends StatelessWidget {
@@ -206,6 +222,34 @@ class _CategoryEditorState extends State<_CategoryEditor> {
     super.dispose();
   }
 
+  Widget _iconTile(BuildContext context, String icon) {
+    final selected = _icon == icon;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => setState(() => _icon = icon),
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: selected
+              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.14)
+              : null,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: isEmojiIcon(icon)
+            ? Center(
+                child: Text(icon, style: const TextStyle(fontSize: 22)),
+              )
+            : Icon(
+                iconForName(icon),
+                color: selected
+                    ? Theme.of(context).colorScheme.primary
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
@@ -231,38 +275,46 @@ class _CategoryEditorState extends State<_CategoryEditor> {
                 ),
                 const SizedBox(height: 10),
                 Text('Ikon', style: Theme.of(context).textTheme.labelLarge),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 SizedBox(
-                  height: 190,
+                  height: 260,
                   child: SingleChildScrollView(
-                    child: Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        for (final icon in _categoryIcons)
-                          InkWell(
-                            borderRadius: BorderRadius.circular(12),
-                            onTap: () => setState(() => _icon = icon),
-                            child: Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: _icon == icon
-                                    ? Theme.of(context)
-                                        .colorScheme
-                                        .primary
-                                        .withValues(alpha: 0.14)
-                                    : null,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(
-                                iconForName(icon),
-                                color: _icon == icon
-                                    ? Theme.of(context).colorScheme.primary
-                                    : Theme.of(context).colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
+                        Text(
+                          tr('Ikon dasar'),
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final icon in [
+                              if (!isEmojiIcon(_icon)) _icon,
+                              ..._categoryIcons.where((item) => item != _icon),
+                            ])
+                              _iconTile(context, icon),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          tr('Emoji kategori'),
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 6,
+                          runSpacing: 6,
+                          children: [
+                            for (final icon in [
+                              if (isEmojiIcon(_icon)) _icon,
+                              ..._categoryEmojis.where((item) => item != _icon),
+                            ])
+                              _iconTile(context, icon),
+                          ],
+                        ),
                       ],
                     ),
                   ),

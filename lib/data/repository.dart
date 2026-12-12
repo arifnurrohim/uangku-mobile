@@ -362,10 +362,10 @@ class Repository {
       (await db.getMeta('transactionTimeEnabled') ?? '0') == '1';
 
   Future<String> get addButtonPosition async =>
-      await db.getMeta('addButtonPosition') ?? 'header';
+      await db.getMeta('addButtonPosition') ?? 'right';
 
   Future<bool> get budgetEnabled async =>
-      (await db.getMeta('budgetEnabled') ?? '1') == '1';
+      (await db.getMeta('budgetEnabled') ?? '0') == '1';
 
   Future<bool> get vehicleEnabled async =>
       (await db.getMeta('vehicleEnabled') ?? '0') == '1';
@@ -425,7 +425,7 @@ class Repository {
     await db.setMeta('syncInterval', value);
   }
 
-  Future<String> get themeMode async => await db.getMeta('themeMode') ?? 'system';
+  Future<String> get themeMode async => await db.getMeta('themeMode') ?? 'catppuccin';
 
   Future<void> setThemeMode(String value) async {
     if (!const ['system', 'light', 'dark', 'catppuccin'].contains(value)) return;
@@ -699,41 +699,190 @@ class Repository {
         'oilIntervalMonths': vehicle.oilIntervalMonths,
       };
 
+  DateTime _addMonths(DateTime base, int months) {
+    final total = base.month - 1 + months;
+    final year = base.year + (total ~/ 12);
+    final month = (total % 12) + 1;
+    final lastDay = DateTime(year, month + 1, 0).day;
+    return DateTime(year, month, base.day > lastDay ? lastDay : base.day);
+  }
+
   Future<VehicleSummary> vehicleSummary(String vehicleLocalId) async {
     final all = await db.transactions();
+    final vehicle = await db.vehicleByLocalId(vehicleLocalId);
+    final transactions = all
+        .where((tx) => tx.vehicleLocalId == vehicleLocalId)
+        .toList()
+      ..sort((a, b) {
+        final byDate = a.date.compareTo(b.date);
+        if (byDate != 0) return byDate;
+        final byTime = a.time.compareTo(b.time);
+        if (byTime != 0) return byTime;
+        return a.localId.compareTo(b.localId);
+      });
+
     var fuelCount = 0;
     var fuelCost = 0;
     var totalCost = 0;
     var totalLiters = 0.0;
-    var lastOdometer = 0;
-    var lastFuelOdometer = 0;
-    var lastFuelLevel = 0;
-    var seenFuel = false;
-    final vehicle = await db.vehicleByLocalId(vehicleLocalId);
-    lastOdometer = vehicle?.odometerStart ?? 0;
-    for (final tx in all) {
-      if (tx.vehicleLocalId != vehicleLocalId) continue;
+    var lastOdometer = vehicle?.odometerStart ?? 0;
+    var hasFuelLevel = false;
+    TransactionRecord? lastFuel;
+    TransactionRecord? lastOil;
+
+    for (final tx in transactions) {
       totalCost += tx.amount;
-      if (tx.odometer != null && tx.odometer! > lastOdometer) lastOdometer = tx.odometer!;
-      if (tx.vehicleExpenseType == 'fuel') {
-        fuelCount++;
-        fuelCost += tx.amount;
-        totalLiters += tx.liters ?? 0;
-        if (!seenFuel) {
-          if (tx.odometer != null) lastFuelOdometer = tx.odometer!;
-          lastFuelLevel = (tx.fuelLevelPercent ?? 0).round();
-          seenFuel = true;
+      if (tx.odometer != null && tx.odometer! > lastOdometer) {
+        lastOdometer = tx.odometer!;
+      }
+      if (tx.vehicleExpenseType == 'oil') lastOil = tx;
+      if (tx.vehicleExpenseType != 'fuel') continue;
+      fuelCount++;
+      fuelCost += tx.amount;
+      totalLiters += tx.liters ?? 0;
+      lastFuel = tx;
+      if (tx.fuelLevelPercent != null) hasFuelLevel = true;
+    }
+
+    final fuel = transactions
+        .where((tx) => tx.vehicleExpenseType == 'fuel')
+        .toList();
+    final tankSize = vehicle?.tankSize ?? 0;
+    double? averageConsumption;
+    double? lastConsumption;
+    double? totalBurned;
+    int? distanceTracked;
+
+    if (hasFuelLevel && tankSize > 0) {
+      int? baselineIndex;
+      for (var i = 0; i < fuel.length; i++) {
+        final entry = fuel[i];
+        if (entry.fuelLevelPercent != null &&
+            entry.fuelLevelPercent! >= 100 &&
+            entry.odometer != null) {
+          baselineIndex = i;
+          break;
+        }
+      }
+      if (baselineIndex != null) {
+        final baselineOdometer = fuel[baselineIndex].odometer!;
+        var fuelAdded = 0.0;
+        TransactionRecord? latest;
+        for (var i = baselineIndex + 1; i < fuel.length; i++) {
+          final entry = fuel[i];
+          fuelAdded += entry.liters ?? 0;
+          if (entry.odometer != null &&
+              (latest == null || entry.odometer! >= latest.odometer!)) {
+            latest = entry;
+          }
+        }
+        if (latest != null) {
+          final level =
+              latest.fuelLevelPercent ?? (latest.fullTank ? 100.0 : 0.0);
+          final fuelInTank = tankSize * (level / 100);
+          final burned = tankSize + fuelAdded - fuelInTank;
+          final distance = latest.odometer! - baselineOdometer;
+          if (burned > 0 && distance > 0) {
+            averageConsumption =
+                double.parse(((burned / distance) * 100).toStringAsFixed(2));
+            totalBurned = double.parse(burned.toStringAsFixed(2));
+            final tracked =
+                latest.odometer! - (vehicle?.odometerStart ?? 0);
+            distanceTracked = tracked > 0 ? tracked : null;
+          }
         }
       }
     }
+
+    if (averageConsumption == null) {
+      int? lastFullOdometer;
+      var segmentLiters = 0.0;
+      final consume = <double>[];
+      for (final entry in fuel) {
+        final liters = entry.liters ?? 0;
+        final odometer = entry.odometer;
+        if (odometer == null || liters <= 0) continue;
+        if (lastFullOdometer == null) {
+          if (entry.fullTank) {
+            lastFullOdometer = odometer;
+            segmentLiters = 0;
+          }
+          continue;
+        }
+        segmentLiters += liters;
+        if (entry.fullTank) {
+          final distance = odometer - lastFullOdometer;
+          if (distance > 0 && segmentLiters > 0) {
+            consume.add((segmentLiters / distance) * 100);
+          }
+          lastFullOdometer = odometer;
+          segmentLiters = 0;
+        }
+      }
+      if (consume.isNotEmpty) {
+        final sum = consume.fold<double>(0, (value, item) => value + item);
+        averageConsumption =
+            double.parse((sum / consume.length).toStringAsFixed(2));
+        lastConsumption = double.parse(consume.last.toStringAsFixed(2));
+      }
+    }
+
+    final oilIntervalKm = vehicle?.oilIntervalKm ?? 0;
+    final oilIntervalMonths = vehicle?.oilIntervalMonths ?? 0;
+    final oilBaseOdometer = lastOil?.odometer ?? vehicle?.odometerStart ?? 0;
+    final oilNextOdometer =
+        oilIntervalKm > 0 ? oilBaseOdometer + oilIntervalKm : null;
+    final oilRemainingKm =
+        oilNextOdometer == null ? null : oilNextOdometer - lastOdometer;
+
+    final oilBaseDate =
+        (lastOil?.date ?? '').trim().isEmpty ? todayString() : lastOil!.date;
+    var oilNextDate = '';
+    int? oilDaysRemaining;
+    if (oilIntervalMonths > 0) {
+      final base = DateTime.tryParse(oilBaseDate);
+      if (base != null) {
+        final next = _addMonths(base, oilIntervalMonths);
+        oilNextDate =
+            '${next.year}-${pad2(next.month)}-${pad2(next.day)}';
+        final now = DateTime.now();
+        oilDaysRemaining = next
+            .difference(DateTime(now.year, now.month, now.day))
+            .inDays;
+      }
+    }
+
+    var oilStatus = 'ok';
+    if ((oilRemainingKm != null && oilRemainingKm <= 0) ||
+        (oilDaysRemaining != null && oilDaysRemaining <= 0)) {
+      oilStatus = 'critical';
+    } else if ((oilRemainingKm != null && oilRemainingKm <= 500) ||
+        (oilDaysRemaining != null && oilDaysRemaining <= 30)) {
+      oilStatus = 'warning';
+    }
+    if (oilRemainingKm == null && oilDaysRemaining == null) {
+      oilStatus = 'none';
+    }
+
     return VehicleSummary(
       fuelCount: fuelCount,
       fuelCost: fuelCost,
       totalCost: totalCost,
       lastOdometer: lastOdometer,
-      lastFuelOdometer: lastFuelOdometer,
+      lastFuelOdometer: lastFuel?.odometer ?? 0,
       totalLiters: totalLiters,
-      lastFuelLevel: lastFuelLevel,
+      lastFuelLevel:
+          lastFuel?.fuelLevelPercent?.round() ??
+              (lastFuel != null && lastFuel.fullTank ? 100 : 0),
+      averageConsumption: averageConsumption,
+      lastConsumption: lastConsumption,
+      totalBurned: totalBurned,
+      distanceTracked: distanceTracked,
+      oilNextOdometer: oilNextOdometer,
+      oilRemainingKm: oilRemainingKm,
+      oilNextDate: oilNextDate,
+      oilDaysRemaining: oilDaysRemaining,
+      oilStatus: oilStatus,
     );
   }
 

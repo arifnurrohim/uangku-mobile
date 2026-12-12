@@ -6,6 +6,14 @@ import '../core/format.dart';
 import '../core/theme.dart';
 import '../models.dart';
 
+bool isEmojiIcon(String icon) {
+  return icon.runes.any(
+    (rune) =>
+        (rune >= 0x1F000 && rune <= 0x1FAFF) ||
+        (rune >= 0x2600 && rune <= 0x27BF),
+  );
+}
+
 IconData iconForName(String name) {
   const icons = <String, IconData>{
     'restaurant': Icons.restaurant_rounded,
@@ -118,11 +126,18 @@ class CategoryAvatar extends StatelessWidget {
         color: tint.withValues(alpha: 0.13),
         borderRadius: BorderRadius.circular(size * 0.32),
       ),
-      child: Icon(
-        iconForName(category?.icon ?? icon),
-        color: tint,
-        size: size * 0.52,
-      ),
+      child: isEmojiIcon(category?.icon ?? icon)
+          ? Center(
+              child: Text(
+                category?.icon ?? icon,
+                style: TextStyle(fontSize: size * 0.48),
+              ),
+            )
+          : Icon(
+              iconForName(category?.icon ?? icon),
+              color: tint,
+              size: size * 0.52,
+            ),
     );
   }
 }

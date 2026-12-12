@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.2.4] - 2026-12-12
+
+### Added
+
+- Pilihan **emoji kategori** di samping ikon dasar, termasuk emoji kustom yang
+  sudah tersimpan. Emoji dirender lokal tanpa layanan eksternal.
+- Ringkasan **rata-rata konsumsi** dan **konsumsi terakhir** kendaraan dalam
+  L/100km, memakai level tangki bila tersedia dan fallback full-to-full.
+- **Pengingat perawatan oli** berdasarkan interval kilometer dan bulan.
+
+### Changed
+
+- Default akun baru mengikuti web 0.6.1: tombol tambah transaksi floating
+  kanan, modul anggaran nonaktif, waktu transaksi nonaktif, kendaraan
+  nonaktif, periode fiskal tanggal 1, dan bahasa Indonesia.
+- Tema bawaan perangkat baru menjadi **Catppuccin Mocha**; tema yang sudah
+  tersimpan tetap dipertahankan.
+- Versi aplikasi menjadi `0.2.4+6`.
+
 ## [0.2.3] - 2026-12-12
 
 ### Added
