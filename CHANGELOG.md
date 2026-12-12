@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.3] - 2026-12-12
+
+### Added
+
+- Tombol **Coba akun demo** di halaman masuk. Aplikasi membuat akun demo baru
+  di server, langsung masuk, dan menarik data contoh tanpa perlu username atau
+  kata sandi.
+- Penanda akun demo di halaman Lainnya dan Pengaturan, termasuk informasi bahwa
+  data demo direset otomatis setelah 24 jam.
+
+### Changed
+
+- Versi aplikasi menjadi `0.2.3+5`.
+
 ## [0.2.2] - 2026-12-11
 
 ### Added

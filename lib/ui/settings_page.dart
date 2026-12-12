@@ -31,8 +31,16 @@ class SettingsPage extends StatelessWidget {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.person_outline_rounded),
-                  title: Text(state.username ?? 'Pengguna'),
-                  subtitle: Text(state.baseUrl, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  title: Text(
+                    state.isDemo ? 'Akun demo' : (state.username ?? 'Pengguna'),
+                  ),
+                  subtitle: Text(
+                    state.isDemo
+                        ? '${tr('Data demo direset otomatis setelah 24 jam.')}\n${state.baseUrl}'
+                        : state.baseUrl,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 const Divider(),
                 ListTile(

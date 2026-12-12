@@ -21,6 +21,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   bool transactionTimeEnabled = false;
   bool budgetEnabled = true;
   bool vehicleEnabled = false;
+  bool isDemo = false;
   String addButtonPosition = 'header';
   String language = 'id';
   String syncInterval = 'launch';
@@ -45,6 +46,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     transactionTimeEnabled = await repo.transactionTimeEnabled;
     budgetEnabled = await repo.budgetEnabled;
     vehicleEnabled = await repo.vehicleEnabled;
+    isDemo = repo.isDemo;
     addButtonPosition = await repo.addButtonPosition;
     language = await repo.language;
     AppLocale.language = language;
@@ -75,6 +77,19 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     await repo.login(url, user, password);
     baseUrl = repo.baseUrl;
     username = repo.username;
+    isDemo = repo.isDemo;
+    status = AppStatus.loggedIn;
+    await _refreshMeta();
+    _scheduleTimer();
+    notifyListeners();
+  }
+
+  Future<void> demoLogin(String url) async {
+    errorMessage = null;
+    await repo.demoLogin(url);
+    baseUrl = repo.baseUrl;
+    username = repo.username;
+    isDemo = repo.isDemo;
     status = AppStatus.loggedIn;
     await _refreshMeta();
     _scheduleTimer();
@@ -86,6 +101,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     await repo.register(url, user, password);
     baseUrl = repo.baseUrl;
     username = repo.username;
+    isDemo = repo.isDemo;
     status = AppStatus.loggedIn;
     await _refreshMeta();
     _scheduleTimer();
@@ -97,6 +113,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     await repo.logout();
     status = AppStatus.loggedOut;
     username = null;
+    isDemo = false;
     pending = 0;
     lastSync = null;
     errorMessage = null;
@@ -134,6 +151,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     transactionTimeEnabled = await repo.transactionTimeEnabled;
     budgetEnabled = await repo.budgetEnabled;
     vehicleEnabled = await repo.vehicleEnabled;
+    isDemo = repo.isDemo;
     addButtonPosition = await repo.addButtonPosition;
     language = await repo.language;
     AppLocale.language = language;

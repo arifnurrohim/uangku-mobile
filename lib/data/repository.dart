@@ -15,10 +15,12 @@ class Repository {
   String _baseUrl = ApiClient.defaultBaseUrl;
   String? _username;
   int _userId = 0;
+  bool _isDemo = false;
 
   String get baseUrl => _baseUrl;
   String? get username => _username;
   int get userId => _userId;
+  bool get isDemo => _isDemo;
   bool get hasToken => (api.token ?? '').isNotEmpty;
 
   Future<void> init() async {
@@ -28,6 +30,7 @@ class Repository {
     );
     _username = await db.getMeta('username');
     _userId = int.tryParse(await db.getMeta('userId') ?? '') ?? 0;
+    _isDemo = await db.getMeta('isDemo') == '1';
     final token = await secure.read(key: 'uangku_token');
     api = ApiClient(baseUrl: _baseUrl, token: token);
   }
@@ -40,8 +43,10 @@ class Repository {
       if (user != null) {
         _username = user['username'] as String? ?? _username;
         _userId = user['id'] as int? ?? _userId;
+        _isDemo = user['isDemo'] == true;
         if (_username != null) await db.setMeta('username', _username!);
         if (_userId > 0) await db.setMeta('userId', _userId.toString());
+        await db.setMeta('isDemo', _isDemo ? '1' : '0');
       }
       return true;
     } on ApiException catch (error) {
@@ -64,11 +69,13 @@ class Repository {
     _baseUrl = normalized;
     _username = session.username;
     _userId = session.userId;
+    _isDemo = session.isDemo;
 
     await secure.write(key: 'uangku_token', value: session.token);
     await db.setMeta('baseUrl', normalized);
     await db.setMeta('username', session.username);
     await db.setMeta('userId', session.userId.toString());
+    await db.setMeta('isDemo', session.isDemo ? '1' : '0');
     if (session.expiresAt != null) {
       await db.setMeta('tokenExpires', session.expiresAt!.toIso8601String());
     }
@@ -77,6 +84,35 @@ class Repository {
       await pullSnapshot();
     } catch (_) {
       // Login tetap berhasil; data lokal akan disinkronkan saat online.
+    }
+  }
+
+  Future<void> demoLogin(String baseUrl) async {
+    final normalized = ApiClient.normalizeBaseUrl(baseUrl);
+    final client = ApiClient(baseUrl: normalized);
+    final session = await client.demoLogin();
+    client.token = session.token;
+
+    await db.clearUserData();
+    api = client;
+    _baseUrl = normalized;
+    _username = session.username;
+    _userId = session.userId;
+    _isDemo = true;
+
+    await secure.write(key: 'uangku_token', value: session.token);
+    await db.setMeta('baseUrl', normalized);
+    await db.setMeta('username', session.username);
+    await db.setMeta('userId', session.userId.toString());
+    await db.setMeta('isDemo', '1');
+    if (session.expiresAt != null) {
+      await db.setMeta('tokenExpires', session.expiresAt!.toIso8601String());
+    }
+
+    try {
+      await pullSnapshot();
+    } catch (_) {
+      // Akun demo tetap bisa dibuka; snapshot dicoba lagi saat sinkron.
     }
   }
 
@@ -99,6 +135,7 @@ class Repository {
     api.token = null;
     _username = null;
     _userId = 0;
+    _isDemo = false;
     await db.clearUserData();
   }
 

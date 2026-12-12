@@ -38,7 +38,10 @@ class _MorePageState extends State<MorePage> {
               CircleAvatar(
                 radius: 26,
                 child: Text(
-                  (state.username ?? 'U').characters.first.toUpperCase(),
+                  (state.isDemo ? 'D' : (state.username ?? 'U'))
+                      .characters
+                      .first
+                      .toUpperCase(),
                   style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 20),
                 ),
               ),
@@ -48,12 +51,21 @@ class _MorePageState extends State<MorePage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      state.username ?? 'Pengguna',
+                      state.isDemo ? 'Akun demo' : (state.username ?? 'Pengguna'),
                       style: Theme.of(context)
                           .textTheme
                           .titleMedium
                           ?.copyWith(fontWeight: FontWeight.w800),
                     ),
+                    if (state.isDemo) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        'Data demo direset otomatis setelah 24 jam.',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                      ),
+                    ],
                     const SizedBox(height: 2),
                     Text(
                       state.pending > 0
@@ -147,7 +159,7 @@ class _MorePageState extends State<MorePage> {
               _MenuTile(
                 icon: Icons.info_outline_rounded,
                 title: 'Tentang UangKu',
-                subtitle: 'Versi 0.2.2 · offline-first',
+                subtitle: 'Versi 0.2.3 · offline-first',
                 onTap: _about,
               ),
             ],
@@ -264,7 +276,7 @@ class _MorePageState extends State<MorePage> {
     showAboutDialog(
       context: context,
       applicationName: 'UangKu',
-      applicationVersion: '0.2.2',
+      applicationVersion: '0.2.3',
       applicationIcon: const Icon(Icons.account_balance_wallet_rounded, size: 40),
       children: const [
         Text(

@@ -161,7 +161,7 @@ class LocalDb {
       await txn.delete('pending_ops');
       await txn.delete(
         'meta',
-        where: "key IN ('username','userId','lastSync','fiscalStartDay','period','tokenExpires','transactionTimeEnabled','addButtonPosition','budgetEnabled','vehicleEnabled','language')",
+        where: "key IN ('username','userId','lastSync','fiscalStartDay','period','tokenExpires','transactionTimeEnabled','addButtonPosition','budgetEnabled','vehicleEnabled','language','isDemo')",
       );
     });
   }

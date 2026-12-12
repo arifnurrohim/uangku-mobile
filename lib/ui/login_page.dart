@@ -20,6 +20,7 @@ class _LoginPageState extends State<LoginPage> {
   final _server = TextEditingController(text: ApiClient.defaultBaseUrl);
   bool _obscure = true;
   bool _busy = false;
+  bool _demoBusy = false;
   String? _error;
   bool _initialized = false;
 
@@ -94,6 +95,28 @@ class _LoginPageState extends State<LoginPage> {
       if (mounted) setState(() => _error = 'Gagal mendaftar: $error');
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _demo() async {
+    setState(() {
+      _busy = true;
+      _demoBusy = true;
+      _error = null;
+    });
+    try {
+      await context.read<AppState>().demoLogin(_server.text);
+    } on ApiException catch (error) {
+      if (mounted) setState(() => _error = error.message);
+    } catch (error) {
+      if (mounted) setState(() => _error = 'Gagal membuat akun demo: $error');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _demoBusy = false;
+        });
+      }
     }
   }
 
@@ -201,16 +224,41 @@ class _LoginPageState extends State<LoginPage> {
                     ],
                     FilledButton.icon(
                       onPressed: _busy ? null : _submit,
-                      icon: _busy
+                      icon: _busy && !_demoBusy
                           ? const SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.login_rounded),
-                      label: Text(_busy ? 'Menghubungkan...' : 'Masuk'),
+                      label: Text(
+                        _busy && !_demoBusy ? 'Menghubungkan...' : 'Masuk',
+                      ),
                     ),
                     const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : _demo,
+                      icon: _demoBusy
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.play_circle_outline_rounded),
+                      label: Text(
+                        _demoBusy ? 'Menyiapkan demo...' : 'Coba akun demo',
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Data demo terpisah dan direset otomatis setelah 24 jam.',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
                     TextButton(
                       onPressed: _busy ? null : _register,
                       child: const Text('Belum punya akun? Daftar'),

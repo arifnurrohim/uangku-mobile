@@ -4,12 +4,12 @@ Aplikasi Android offline-first untuk UangKu. Data disimpan di SQLite lokal,
 lalu disinkronkan ke server PHP/SQLite lewat token API.
 
 - Package Android: `app.arifnurrohim.uangku`
-- Versi saat ini: `0.2.2`
+- Versi saat ini: `0.2.3`
 - Unduhan APK: [GitHub Releases](https://github.com/arifnurrohim/uangku-mobile/releases)
 
 ## Fitur
 
-- Login, daftar akun baru, dan pengaturan URL server.
+- Login, daftar akun baru, akun demo sekali klik, dan pengaturan URL server.
 - Ringkasan, pemasukan, pengeluaran, dan saldo per periode fiskal 1–31.
 - Riwayat dengan pencarian, filter jenis, dan filter kategori.
 - Grafik 6/12 bulan dan proporsi pengeluaran per kategori.
@@ -53,8 +53,9 @@ Prasyarat:
 
 Default server: `https://uangku.arifnurrohim.my.id/api/index.php`.
 
-Mobile memakai `POST auth/token` untuk mendapatkan Bearer token, lalu
-`GET sync` dan `GET vehicles` untuk snapshot. Perubahan offline dikirim sebagai
+Mobile memakai `POST auth/token` untuk akun permanen atau
+`POST auth/demo-token` untuk akun demo, lalu `GET sync` dan `GET vehicles`
+untuk snapshot. Perubahan offline dikirim sebagai
 operasi transaksi, kategori, anggaran, kendaraan, dan settings sebelum snapshot
 ditarik.
 

@@ -18,12 +18,16 @@ class AuthSession {
   final String username;
   final int userId;
   final DateTime? expiresAt;
+  final bool isDemo;
+  final DateTime? demoExpiresAt;
 
   const AuthSession({
     required this.token,
     required this.username,
     required this.userId,
     this.expiresAt,
+    this.isDemo = false,
+    this.demoExpiresAt,
   });
 }
 
@@ -118,6 +122,22 @@ class ApiClient {
     return decoded;
   }
 
+  AuthSession _sessionFromData(Map<String, dynamic> data, String fallbackUsername) {
+    final tokenValue = data['token'] as String?;
+    final user = data['user'] as Map<String, dynamic>?;
+    if (tokenValue == null || user == null) {
+      throw const ApiException('Respons login tidak valid.');
+    }
+    return AuthSession(
+      token: tokenValue,
+      username: user['username'] as String? ?? fallbackUsername,
+      userId: user['id'] as int? ?? 0,
+      expiresAt: DateTime.tryParse(data['expiresAt'] as String? ?? ''),
+      isDemo: user['isDemo'] == true,
+      demoExpiresAt: DateTime.tryParse(user['demoExpiresAt'] as String? ?? ''),
+    );
+  }
+
   Future<AuthSession> login(String username, String password) async {
     final data = await _request(
       'POST',
@@ -129,18 +149,17 @@ class ApiClient {
       },
       authenticated: false,
     );
-    final tokenValue = data['token'] as String?;
-    final user = data['user'] as Map<String, dynamic>?;
-    if (tokenValue == null || user == null) {
-      throw const ApiException('Respons login tidak valid.');
-    }
-    final expires = DateTime.tryParse(data['expiresAt'] as String? ?? '');
-    return AuthSession(
-      token: tokenValue,
-      username: user['username'] as String? ?? username,
-      userId: user['id'] as int? ?? 0,
-      expiresAt: expires,
+    return _sessionFromData(data, username);
+  }
+
+  Future<AuthSession> demoLogin() async {
+    final data = await _request(
+      'POST',
+      'auth/demo-token',
+      body: const {'deviceName': 'android'},
+      authenticated: false,
     );
+    return _sessionFromData(data, 'demo');
   }
 
   Future<void> register(String username, String password) async {
