@@ -4,7 +4,7 @@ Aplikasi Android offline-first untuk UangKu. Data disimpan di SQLite lokal,
 lalu disinkronkan ke server PHP/SQLite lewat token API.
 
 - Package Android: `app.arifnurrohim.uangku`
-- Versi saat ini: `0.2.4`
+- Versi saat ini: `0.2.5`
 - Unduhan APK: [GitHub Releases](https://github.com/arifnurrohim/uangku-mobile/releases)
 
 ## Fitur

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.5] - 2026-12-12
+
+### Changed
+
+- Menu **Logout** dipindahkan dari halaman Pengaturan ke tab **Lainnya**, tepat
+  di bawah **Tentang UangKu**. Dialog konfirmasi keluar tetap dipertahankan.
+- Versi aplikasi menjadi `0.2.5+7`.
+
 ## [0.2.4] - 2026-12-12
 
 ### Added

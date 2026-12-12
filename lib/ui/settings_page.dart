@@ -249,58 +249,9 @@ class SettingsPage extends StatelessWidget {
             icon: const Icon(Icons.sync_rounded),
             label: const Text('Sinkron sekarang'),
           ),
-          const SizedBox(height: 20),
-          const SectionHeader(title: 'Sesi'),
-          const SizedBox(height: 8),
-          SurfaceCard(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-            child: ListTile(
-              leading: Icon(
-                Icons.logout_rounded,
-                color: Theme.of(context).colorScheme.error,
-              ),
-              title: Text(
-                'Logout',
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: Theme.of(context).colorScheme.error,
-                ),
-              ),
-              subtitle: const Text('Keluar dari akun ini di perangkat ini.'),
-              onTap: () => _logout(context),
-            ),
-          ),
         ],
       ),
     );
-  }
-
-  Future<void> _logout(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Keluar dari akun ini?'),
-        content: const Text(
-          'Data lokal di perangkat akan dihapus. Pastikan semua perubahan sudah tersinkron.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Tidak'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Ya'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true && context.mounted) {
-      await context.read<AppState>().logout();
-      if (context.mounted) {
-        Navigator.of(context).popUntil((route) => route.isFirst);
-      }
-    }
   }
 
   String _intervalLabel(String value) {

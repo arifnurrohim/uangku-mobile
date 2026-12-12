@@ -416,7 +416,7 @@ class AppLocale {
     "Username minimal 3 karakter.": "Username must be at least 3 characters.",
     "Versi 0.2.1 · offline-first": "Version 0.2.1 · offline-first",
     "Versi 0.2.2 · offline-first": "Version 0.2.2 · offline-first",
-    "Versi 0.2.4 · offline-first": "Version 0.2.4 · offline-first",
+    "Versi 0.2.5 · offline-first": "Version 0.2.5 · offline-first",
     "Waktu": "Time",
     "Warna": "Color",
     "Ya": "Yes",

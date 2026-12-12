@@ -159,8 +159,15 @@ class _MorePageState extends State<MorePage> {
               _MenuTile(
                 icon: Icons.info_outline_rounded,
                 title: 'Tentang UangKu',
-                subtitle: 'Versi 0.2.4 · offline-first',
+                subtitle: 'Versi 0.2.5 · offline-first',
                 onTap: _about,
+              ),
+              _MenuTile(
+                icon: Icons.logout_rounded,
+                title: 'Logout',
+                subtitle: 'Keluar dari akun ini di perangkat ini.',
+                destructive: true,
+                onTap: _logout,
               ),
             ],
           ),
@@ -272,11 +279,35 @@ class _MorePageState extends State<MorePage> {
     }
   }
 
+  Future<void> _logout() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Keluar dari akun ini?'),
+        content: const Text(
+          'Data lokal di perangkat akan dihapus. Pastikan semua perubahan sudah tersinkron.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Tidak'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Ya'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await context.read<AppState>().logout();
+  }
+
   void _about() {
     showAboutDialog(
       context: context,
       applicationName: 'UangKu',
-      applicationVersion: '0.2.4',
+      applicationVersion: '0.2.5',
       applicationIcon: const Icon(Icons.account_balance_wallet_rounded, size: 40),
       children: const [
         Text(
@@ -293,21 +324,27 @@ class _MenuTile extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback? onTap;
+  final bool destructive;
 
   const _MenuTile({
     required this.icon,
     required this.title,
     required this.subtitle,
     required this.onTap,
+    this.destructive = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final color = destructive ? Theme.of(context).colorScheme.error : null;
     return ListTile(
-      leading: Icon(icon),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+      leading: Icon(icon, color: color),
+      title: Text(
+        title,
+        style: TextStyle(fontWeight: FontWeight.w600, color: color),
+      ),
       subtitle: Text(subtitle),
-      trailing: const Icon(Icons.chevron_right_rounded),
+      trailing: Icon(Icons.chevron_right_rounded, color: color),
       onTap: onTap,
     );
   }
