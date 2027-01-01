@@ -8,6 +8,7 @@ import '../core/format.dart';
 import '../core/vehicles.dart';
 import '../models.dart';
 import '../state/app_state.dart';
+import 'amount_calculator.dart';
 import 'widgets.dart';
 
 class TransactionFormPage extends StatefulWidget {
@@ -25,13 +26,16 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
   final _note = TextEditingController();
   final _odometer = TextEditingController();
   final _liters = TextEditingController();
+  final _tankLevel = TextEditingController();
 
   late String _type;
   late DateTime _date;
   late TimeOfDay _time;
   String? _categoryId;
   String _vehicleExpenseType = 'other';
-  double _fuelLevel = 100;
+  double _fuelLevelPercent = 100;
+  double _fuelLevelLiters = 0;
+  String? _tankKey;
   bool _busy = false;
 
   bool get _editing => widget.existing != null;
@@ -55,7 +59,8 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
           existing.vehicleExpenseType.isEmpty ? 'other' : existing.vehicleExpenseType;
       _odometer.text = existing.odometer?.toString() ?? '';
       _liters.text = existing.liters?.toString() ?? '';
-      _fuelLevel = existing.fuelLevelPercent ?? 100;
+      _fuelLevelPercent =
+          existing.fuelLevelPercent ?? (existing.fullTank ? 100 : 0);
     }
   }
 
@@ -65,7 +70,25 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
     _note.dispose();
     _odometer.dispose();
     _liters.dispose();
+    _tankLevel.dispose();
     super.dispose();
+  }
+
+  double _round2(double value) => (value * 100).round() / 100;
+
+  void _configureTank(CategoryRecord? category, {bool reset = false}) {
+    final tankSize = category?.vehicleTankSize ?? 0;
+    final key = '${category?.vehicleLocalId ?? ''}:${_round2(tankSize)}';
+    if (!reset && _tankKey == key) return;
+    _tankKey = key;
+    if (tankSize <= 0) {
+      _fuelLevelLiters = 0;
+      _tankLevel.text = '';
+      return;
+    }
+    if (reset) _fuelLevelPercent = 100;
+    _fuelLevelLiters = _round2(tankSize * _fuelLevelPercent / 100);
+    _tankLevel.text = litersText(_fuelLevelLiters);
   }
 
   Future<void> _save(List<CategoryRecord> categories) async {
@@ -94,13 +117,40 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
       final dateString = '${_date.year}-${pad2(_date.month)}-${pad2(_date.day)}';
       final timeString = '${pad2(_time.hour)}:${pad2(_time.minute)}';
       final showVehicle = _type == 'expense' && category?.vehicleLocalId != null;
+      double? fuelLevelPercent;
+      var fullTank = true;
       if (showVehicle && _vehicleExpenseType == 'fuel') {
-        final liters = double.tryParse(_liters.text.replaceAll(',', '.')) ?? 0;
-        if (liters <= 0) {
+        final litersValue = double.tryParse(_liters.text.replaceAll(',', '.')) ?? 0;
+        if (litersValue <= 0) {
           _showError('Jumlah liter wajib diisi untuk bahan bakar.');
           setState(() => _busy = false);
           return;
         }
+        final tankSize = category!.vehicleTankSize;
+        if (tankSize <= 0) {
+          _showError(tr(
+            'Atur kapasitas tangki kendaraan di menu Kendaraan untuk mencatat level tangki dalam liter.',
+          ));
+          setState(() => _busy = false);
+          return;
+        }
+        final rawLevel = _tankLevel.text.trim().replaceAll(',', '.');
+        final levelLiters = double.tryParse(rawLevel);
+        if (rawLevel.isEmpty ||
+            levelLiters == null ||
+            !levelLiters.isFinite ||
+            levelLiters < 0 ||
+            levelLiters > tankSize) {
+          _showError(
+            tr('Level tangki harus antara 0 dan {max} liter.')
+                .replaceFirst('{max}', litersText(tankSize)),
+          );
+          setState(() => _busy = false);
+          return;
+        }
+        final percent = ((levelLiters / tankSize) * 100).clamp(0.0, 100.0);
+        fuelLevelPercent = _round2(percent);
+        fullTank = levelLiters >= tankSize - 0.005;
       }
       final odometer = int.tryParse(_odometer.text);
       final liters = double.tryParse(_liters.text.replaceAll(',', '.'));
@@ -118,9 +168,8 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
           vehicleExpenseType: showVehicle ? _vehicleExpenseType : '',
           odometer: showVehicle ? odometer : null,
           liters: showVehicle && _vehicleExpenseType == 'fuel' ? liters : null,
-          fullTank: showVehicle && _vehicleExpenseType == 'fuel' && _fuelLevel >= 100,
-          fuelLevelPercent:
-              showVehicle && _vehicleExpenseType == 'fuel' ? _fuelLevel : null,
+          fullTank: fullTank,
+          fuelLevelPercent: fuelLevelPercent,
         );
       } else {
         await state.addTransaction(
@@ -134,9 +183,8 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
           vehicleExpenseType: showVehicle ? _vehicleExpenseType : '',
           odometer: showVehicle ? odometer : null,
           liters: showVehicle && _vehicleExpenseType == 'fuel' ? liters : null,
-          fullTank: showVehicle && _vehicleExpenseType == 'fuel' && _fuelLevel >= 100,
-          fuelLevelPercent:
-              showVehicle && _vehicleExpenseType == 'fuel' ? _fuelLevel : null,
+          fullTank: fullTank,
+          fuelLevelPercent: fuelLevelPercent,
         );
       }
       if (mounted) Navigator.of(context).pop(true);
@@ -242,6 +290,7 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                     labelText: tr('Nominal'),
                     prefixText: 'Rp ',
                     prefixIcon: Icon(Icons.payments_outlined),
+                    suffixIcon: amountCalculatorButton(context, _amount),
                   ),
                   validator: (value) {
                     final amount = int.tryParse((value ?? '').replaceAll(RegExp(r'[^0-9]'), ''));
@@ -249,6 +298,25 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                     return null;
                   },
                 ),
+                if (appState.quickAmounts.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final amount in appState.quickAmounts)
+                        ActionChip(
+                          label: Text(rupiah(amount)),
+                          onPressed: () {
+                            _amount.text = amount.toString();
+                            _amount.selection = TextSelection.collapsed(
+                              offset: _amount.text.length,
+                            );
+                          },
+                        ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 14),
                 if (_type == 'expense') ...[
                   DropdownButtonFormField<String>(

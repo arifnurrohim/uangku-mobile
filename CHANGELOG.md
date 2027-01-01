@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.2.6] - 2026-12-15
+
+### Added
+
+- Nominal cepat transaksi kini dapat dikelola per akun, maksimal 12 nominal.
+  Bawaan akun baru: `25.000`, `50.000`, `100.000`, dan `250.000`.
+- Tombol kalkulator pada input nominal transaksi dan anggaran. Kalkulator
+  mendukung `+`, `−`, `×`, `÷`, desimal, dan tanda negatif.
+- Nominal cepat tampil sebagai tombol di formulir transaksi baru dan edit.
+
+### Changed
+
+- Sinkronisasi pengaturan mobile mengikuti `quickAmounts` dari web UangKu
+  0.7.x. Perubahan nominal cepat dari web ikut masuk ke perangkat.
+- Versi aplikasi menjadi `0.2.6+8`.
+
+### Fixed
+
+- Kartu **Anggaran bulan ini** dan progres anggaran kategori di Ringkasan
+  ikut disembunyikan saat modul Anggaran dinonaktifkan.
+
 ## [0.2.5] - 2026-12-12
 
 ### Changed

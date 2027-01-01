@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../core/i18n.dart';
+import '../core/quick_amounts.dart';
 import '../data/api_client.dart';
 import '../data/repository.dart';
 import '../models.dart';
@@ -24,6 +25,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   bool isDemo = false;
   String addButtonPosition = 'right';
   String language = 'id';
+  List<int> quickAmounts = List<int>.from(defaultQuickAmounts);
   String syncInterval = 'launch';
   String themeName = 'catppuccin';
   String baseUrl = ApiClient.defaultBaseUrl;
@@ -50,6 +52,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     addButtonPosition = await repo.addButtonPosition;
     language = await repo.language;
     AppLocale.language = language;
+    quickAmounts = await repo.quickAmounts;
     syncInterval = await repo.syncInterval;
     themeName = await repo.themeMode;
     lastSync = await repo.lastSync;
@@ -117,6 +120,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     pending = 0;
     lastSync = null;
     errorMessage = null;
+    quickAmounts = List<int>.from(defaultQuickAmounts);
     notifyListeners();
   }
 
@@ -155,6 +159,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     addButtonPosition = await repo.addButtonPosition;
     language = await repo.language;
     AppLocale.language = language;
+    quickAmounts = await repo.quickAmounts;
     lastSync = await repo.lastSync;
     pending = await repo.pendingCount();
   }
@@ -222,6 +227,14 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     if (!const ['header', 'left', 'right'].contains(value)) return;
     addButtonPosition = value;
     await repo.setAddButtonPosition(value);
+    pending = await repo.pendingCount();
+    notifyListeners();
+    unawaited(syncNow(silent: true));
+  }
+
+  Future<void> setQuickAmounts(List<int> values) async {
+    quickAmounts = normalizeQuickAmounts(values);
+    await repo.setQuickAmounts(quickAmounts);
     pending = await repo.pendingCount();
     notifyListeners();
     unawaited(syncNow(silent: true));
@@ -303,7 +316,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
       fullTank: fullTank,
       fuelLevelPercent: fuelLevelPercent,
     );
-    await _afterMutation();
+    await _afterMutation(sync: false);
   }
 
   Future<void> updateTransaction(
@@ -404,10 +417,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     await _afterMutation();
   }
 
-  Future<void> _afterMutation() async {
+  Future<void> _afterMutation({bool sync = true}) async {
     pending = await repo.pendingCount();
     notifyListeners();
-    if (isLoggedIn) {
+    if (sync && isLoggedIn) {
       unawaited(syncNow(silent: true));
     }
   }

@@ -8,6 +8,7 @@ import '../core/format.dart';
 import '../core/theme.dart';
 import '../models.dart';
 import '../state/app_state.dart';
+import 'amount_calculator.dart';
 import 'widgets.dart';
 
 class BudgetPage extends StatefulWidget {
@@ -141,16 +142,40 @@ class _BudgetPageState extends State<BudgetPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(category.name),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          decoration: InputDecoration(
-            labelText: tr('Batas anggaran'),
-            prefixText: 'Rp ',
-            helperText: tr('Isi 0 untuk menghapus anggaran.'),
-          ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              controller: controller,
+              autofocus: true,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              decoration: InputDecoration(
+                labelText: tr('Batas anggaran'),
+                prefixText: 'Rp ',
+                suffixIcon: amountCalculatorButton(context, controller),
+                helperText: tr('Isi 0 untuk menghapus anggaran.'),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final amount in const [500000, 1000000, 2000000, 5000000])
+                  ActionChip(
+                    label: Text(rupiah(amount)),
+                    onPressed: () {
+                      controller.text = amount.toString();
+                      controller.selection = TextSelection.collapsed(
+                        offset: controller.text.length,
+                      );
+                    },
+                  ),
+              ],
+            ),
+          ],
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),

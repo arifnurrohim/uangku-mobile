@@ -159,7 +159,7 @@ class _MorePageState extends State<MorePage> {
               _MenuTile(
                 icon: Icons.info_outline_rounded,
                 title: 'Tentang UangKu',
-                subtitle: 'Versi 0.2.5 · offline-first',
+                subtitle: 'Versi 0.2.7 · offline-first',
                 onTap: _about,
               ),
               _MenuTile(
@@ -307,7 +307,7 @@ class _MorePageState extends State<MorePage> {
     showAboutDialog(
       context: context,
       applicationName: 'UangKu',
-      applicationVersion: '0.2.5',
+      applicationVersion: '0.2.7',
       applicationIcon: const Icon(Icons.account_balance_wallet_rounded, size: 40),
       children: const [
         Text(

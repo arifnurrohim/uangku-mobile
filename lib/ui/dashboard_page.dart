@@ -74,8 +74,10 @@ class _DashboardPageState extends State<DashboardPage> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                _BudgetCard(summary: summary),
-                const SizedBox(height: 12),
+                if (state.budgetEnabled) ...[
+                  _BudgetCard(summary: summary),
+                  const SizedBox(height: 12),
+                ],
                 _WeekCard(summary: summary),
                 const SizedBox(height: 20),
                 SectionHeader(title: 'Kategori bulan ini'),
@@ -94,7 +96,10 @@ class _DashboardPageState extends State<DashboardPage> {
                     child: Column(
                       children: [
                         for (final item in summary.categories.take(5))
-                          _CategoryLine(progress: item),
+                          _CategoryLine(
+                            progress: item,
+                            showBudget: state.budgetEnabled,
+                          ),
                       ],
                     ),
                   ),
@@ -452,8 +457,9 @@ class _WeekCard extends StatelessWidget {
 
 class _CategoryLine extends StatelessWidget {
   final CategoryProgress progress;
+  final bool showBudget;
 
-  const _CategoryLine({required this.progress});
+  const _CategoryLine({required this.progress, required this.showBudget});
 
   @override
   Widget build(BuildContext context) {
@@ -474,7 +480,7 @@ class _CategoryLine extends StatelessWidget {
                   progress.category.name,
                   style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
                 ),
-                if (progress.budget > 0) ...[
+                if (showBudget && progress.budget > 0) ...[
                   const SizedBox(height: 6),
                   ProgressLine(value: ratio, color: ratio > 1 ? theme.colorScheme.error : color, height: 6),
                 ],
@@ -489,7 +495,7 @@ class _CategoryLine extends StatelessWidget {
                 rupiah(progress.spent),
                 style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w800),
               ),
-              if (progress.budget > 0)
+              if (showBudget && progress.budget > 0)
                 Text(
                   'dari ${rupiah(progress.budget)}',
                   style: theme.textTheme.labelSmall?.copyWith(

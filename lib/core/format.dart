@@ -46,6 +46,15 @@ String rupiah(int amount) => _rupiah.format(amount);
 
 String decimalNumber(int amount) => _decimal.format(amount);
 
+String litersText(double value) {
+  final rounded = (value * 100).round() / 100;
+  if (rounded == rounded.roundToDouble()) return rounded.toInt().toString();
+  return rounded
+      .toStringAsFixed(2)
+      .replaceFirst(RegExp(r'0+$'), '')
+      .replaceFirst(RegExp(r'\.$'), '');
+}
+
 String dateLabel(String date) {
   final parsed = DateTime.tryParse(date);
   if (parsed == null) return date;

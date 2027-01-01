@@ -2,6 +2,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:uuid/uuid.dart';
 
 import '../core/format.dart';
+import '../core/quick_amounts.dart';
 import '../models.dart';
 import 'api_client.dart';
 import 'local_db.dart';
@@ -372,6 +373,9 @@ class Repository {
 
   Future<String> get language async => await db.getMeta('language') ?? 'id';
 
+  Future<List<int>> get quickAmounts async =>
+      parseQuickAmounts(await db.getMeta('quickAmounts'));
+
   Future<void> setFiscalStartDay(int day) async {
     await _saveSettings(fiscalStartDay: day.clamp(1, 31));
   }
@@ -398,6 +402,10 @@ class Repository {
     await _saveSettings(language: value);
   }
 
+  Future<void> setQuickAmounts(List<int> values) async {
+    await _saveSettings(quickAmounts: normalizeQuickAmounts(values));
+  }
+
   Future<void> _saveSettings({
     int? fiscalStartDay,
     bool? transactionTimeEnabled,
@@ -405,6 +413,7 @@ class Repository {
     bool? budgetEnabled,
     bool? vehicleEnabled,
     String? language,
+    List<int>? quickAmounts,
   }) async {
     await db.saveSettingsPending(
       fiscalStartDay: fiscalStartDay ?? await this.fiscalStartDay,
@@ -414,6 +423,7 @@ class Repository {
       budgetEnabled: budgetEnabled ?? await this.budgetEnabled,
       vehicleEnabled: vehicleEnabled ?? await this.vehicleEnabled,
       language: language ?? await this.language,
+      quickAmounts: quickAmounts ?? await this.quickAmounts,
     );
   }
 

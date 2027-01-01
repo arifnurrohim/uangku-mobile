@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
+import '../core/quick_amounts.dart';
 import '../models.dart';
 
 class LocalDb {
@@ -161,7 +162,7 @@ class LocalDb {
       await txn.delete('pending_ops');
       await txn.delete(
         'meta',
-        where: "key IN ('username','userId','lastSync','fiscalStartDay','period','tokenExpires','transactionTimeEnabled','addButtonPosition','budgetEnabled','vehicleEnabled','language','isDemo')",
+        where: "key IN ('username','userId','lastSync','fiscalStartDay','period','tokenExpires','transactionTimeEnabled','addButtonPosition','budgetEnabled','vehicleEnabled','language','quickAmounts','isDemo')",
       );
     });
   }
@@ -553,6 +554,7 @@ class LocalDb {
     required bool budgetEnabled,
     required bool vehicleEnabled,
     required String language,
+    required List<int> quickAmounts,
   }) async {
     final db = await database;
     final payload = {
@@ -562,6 +564,7 @@ class LocalDb {
       'budgetEnabled': budgetEnabled,
       'vehicleEnabled': vehicleEnabled,
       'language': language,
+      'quickAmounts': quickAmounts,
     };
     await db.transaction((txn) async {
       await txn.delete('pending_ops', where: "entity = 'settings'");
@@ -575,7 +578,12 @@ class LocalDb {
       for (final entry in payload.entries) {
         await txn.insert(
           'meta',
-          {'key': entry.key, 'value': entry.value.toString()},
+          {
+            'key': entry.key,
+            'value': entry.value is List
+                ? jsonEncode(entry.value)
+                : entry.value.toString(),
+          },
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
       }
@@ -654,6 +662,8 @@ class LocalDb {
       final budgetEnabled = settings['budgetEnabled'] == true;
       final vehicleEnabled = settings['vehicleEnabled'] == true;
       final language = settings['language'] == 'en' ? 'en' : 'id';
+      final hasQuickAmounts = settings.containsKey('quickAmounts');
+      final quickAmounts = normalizeQuickAmounts(settings['quickAmounts']);
       await txn.insert(
         'meta',
         {'key': 'fiscalStartDay', 'value': fiscalStart.toString()},
@@ -684,6 +694,13 @@ class LocalDb {
         {'key': 'language', 'value': language},
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
+      if (hasQuickAmounts) {
+        await txn.insert(
+          'meta',
+          {'key': 'quickAmounts', 'value': encodeQuickAmounts(quickAmounts)},
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
       if (settings['period'] is String) {
         await txn.insert(
           'meta',

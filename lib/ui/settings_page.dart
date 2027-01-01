@@ -7,6 +7,7 @@ import '../core/format.dart';
 import '../core/i18n.dart';
 import '../data/api_client.dart';
 import '../state/app_state.dart';
+import 'quick_amounts_dialog.dart';
 import 'widgets.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -158,6 +159,32 @@ class SettingsPage extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 20),
+          const SectionHeader(title: 'Nominal cepat'),
+          const SizedBox(height: 8),
+          SurfaceCard(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+            child: ListTile(
+              leading: const Icon(Icons.payments_outlined),
+              title: const Text('Nominal cepat'),
+              subtitle: Text(
+                state.quickAmounts.isEmpty
+                    ? 'Belum ada nominal cepat.'
+                    : state.quickAmounts.map(rupiah).join(', '),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => showQuickAmountManager(context),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Atur nominal yang tampil sebagai tombol cepat saat mencatat transaksi.',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
           ),
           const SizedBox(height: 20),
           const SectionHeader(title: 'Tombol tambah transaksi'),
