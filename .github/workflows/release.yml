@@ -132,7 +132,7 @@ jobs:
               "$ARM32.sha256#SHA-256 checksum armeabi-v7a" \
               "$ARM64#uangku-v${VERSION_NAME}-arm64-v8a.apk" \
               "$ARM64.sha256#SHA-256 checksum arm64-v8a" \
-              --title "UangKu ${VERSION_NAME}" \
+              --title "UangKu v${VERSION_NAME}" \
               --notes-file "$NOTES" \
               --verify-tag
           fi
