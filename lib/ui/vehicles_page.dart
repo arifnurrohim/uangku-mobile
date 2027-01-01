@@ -471,7 +471,8 @@ class VehicleDetailPage extends StatelessWidget {
                           subtitle: Text(
                             '${dateLabel(tx.date)}'
                             '${tx.odometer == null ? '' : ' · ${decimalNumber(tx.odometer!)} km'}'
-                            '${tx.liters == null ? '' : ' · ${tx.liters!.toStringAsFixed(2)} L'}',
+                            '${tx.liters == null ? '' : ' · ${tx.liters!.toStringAsFixed(2)} L'}'
+                            '${_fuelLevelDetail(tx, vehicle.tankSize)}',
                           ),
                           trailing: Text(
                             rupiah(tx.amount),
@@ -491,6 +492,19 @@ class VehicleDetailPage extends StatelessWidget {
         },
       ),
     );
+  }
+
+  String _fuelLevelDetail(TransactionRecord tx, double tankSize) {
+    if (tx.vehicleExpenseType != 'fuel') return '';
+    if (tx.fuelLevelPercent != null) {
+      if (tankSize > 0) {
+        final liters = tankSize * tx.fuelLevelPercent! / 100;
+        return ' · ${litersText(liters)} L ${tr('setelah')}';
+      }
+      return ' · ${tx.fuelLevelPercent!.round()}% ${tr('setelah')}';
+    }
+    if (tx.fullTank) return ' · ${tr('tangki penuh')}';
+    return '';
   }
 
   String _oilTitle(VehicleSummary summary) {

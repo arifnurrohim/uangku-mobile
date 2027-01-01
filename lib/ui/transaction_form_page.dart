@@ -343,15 +343,22 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                           ),
                         ),
                     ],
-                    onChanged: (value) => setState(() {
-                      _categoryId = value;
+                    onChanged: (value) {
+                      CategoryRecord? chosen;
                       for (final item in categories) {
                         if (item.localId == value) {
-                          _vehicleExpenseType = vehicleExpenseFromCategory(item.name);
+                          chosen = item;
                           break;
                         }
                       }
-                    }),
+                      setState(() {
+                        _categoryId = value;
+                        if (chosen != null) {
+                          _vehicleExpenseType = vehicleExpenseFromCategory(chosen.name);
+                        }
+                      });
+                      _configureTank(chosen, reset: true);
+                    },
                     validator: (value) => value == null ? tr('Pilih kategori.') : null,
                   ),
                   if (categories.isEmpty)
@@ -377,7 +384,15 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                         }
                         final vehicle = selected;
                         if (vehicle?.vehicleLocalId == null) return const SizedBox.shrink();
+                        _configureTank(vehicle);
+                        final tankSize = vehicle!.vehicleTankSize;
                         final fuel = _vehicleExpenseType == 'fuel';
+                        final levelLiters = _fuelLevelLiters
+                            .clamp(0.0, tankSize > 0 ? tankSize : 0.0)
+                            .toDouble();
+                        final percent = tankSize > 0
+                            ? (levelLiters / tankSize * 100).clamp(0.0, 100.0).toDouble()
+                            : 0.0;
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 14),
                           child: SurfaceCard(
@@ -447,20 +462,94 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                                       labelText: tr('Jumlah liter'),
                                     ),
                                   ),
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    '${tr('Level tangki setelah isi (%)')}: ${_fuelLevel.round()}%'
-                                    '${vehicle.vehicleTankSize > 0 ? ' (${(_fuelLevel * vehicle.vehicleTankSize / 100).toStringAsFixed(2)} L)' : ''}',
-                                    style: Theme.of(context).textTheme.bodySmall,
+                                  const SizedBox(height: 12),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          tr('Level tangki setelah isi'),
+                                          style: const TextStyle(fontWeight: FontWeight.w700),
+                                        ),
+                                      ),
+                                      if (tankSize > 0)
+                                        Text(
+                                          '${percent.round()}%',
+                                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                                color: Theme.of(context).colorScheme.primary,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                        ),
+                                    ],
                                   ),
-                                  Slider(
-                                    value: _fuelLevel,
-                                    min: 0,
-                                    max: 100,
-                                    divisions: 100,
-                                    label: '${_fuelLevel.round()}%',
-                                    onChanged: (value) => setState(() => _fuelLevel = value),
-                                  ),
+                                  if (tankSize > 0) ...[
+                                    Slider(
+                                      value: levelLiters,
+                                      min: 0,
+                                      max: tankSize,
+                                      label: '${litersText(levelLiters)} L',
+                                      onChanged: (value) {
+                                        final rounded = _round2(value);
+                                        setState(() {
+                                          _fuelLevelLiters = rounded;
+                                          _fuelLevelPercent = (rounded / tankSize * 100)
+                                              .clamp(0.0, 100.0)
+                                              .toDouble();
+                                          _tankLevel.text = litersText(rounded);
+                                          _tankLevel.selection = TextSelection.collapsed(
+                                            offset: _tankLevel.text.length,
+                                          );
+                                        });
+                                      },
+                                    ),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text('0 L', style: Theme.of(context).textTheme.bodySmall),
+                                        Text(
+                                          '${litersText(tankSize / 2)} L',
+                                          style: Theme.of(context).textTheme.bodySmall,
+                                        ),
+                                        Text(
+                                          '${litersText(tankSize)} L',
+                                          style: Theme.of(context).textTheme.bodySmall,
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 8),
+                                    TextFormField(
+                                      controller: _tankLevel,
+                                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                      inputFormatters: [
+                                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                                      ],
+                                      decoration: InputDecoration(
+                                        labelText: tr('Level tangki setelah isi (L)'),
+                                        suffixText: 'L',
+                                      ),
+                                      onChanged: (raw) {
+                                        final value = double.tryParse(raw.replaceAll(',', '.'));
+                                        if (value == null || !value.isFinite) return;
+                                        final clamped =
+                                            value.clamp(0.0, tankSize).toDouble();
+                                        setState(() {
+                                          _fuelLevelLiters = clamped;
+                                          _fuelLevelPercent =
+                                              (clamped / tankSize * 100).clamp(0.0, 100.0).toDouble();
+                                        });
+                                      },
+                                    ),
+                                  ] else
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 6),
+                                      child: Text(
+                                        tr(
+                                          'Atur kapasitas tangki kendaraan di menu Kendaraan untuk mencatat level tangki dalam liter.',
+                                        ),
+                                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                            ),
+                                      ),
+                                    ),
                                 ],
                               ],
                             ),

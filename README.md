@@ -22,8 +22,10 @@ lalu disinkronkan ke server PHP/SQLite lewat token API.
   (header/kiri/kanan), menu anggaran, dan menu kendaraan, tersinkron dengan server.
 - Pilihan bahasa **Indonesia/English** dengan terjemahan UI dan format tanggal.
 - Modul kendaraan: tambah/edit/hapus kendaraan, hubungkan kategori ke kendaraan,
-  catat BBM/servis/odometer, konsumsi L/100km, pengingat oli, serta
-  ringkasan biaya kendaraan.
+  catat BBM/servis/odometer, level tangki dalam liter, konsumsi L/100km,
+  pengingat oli, serta ringkasan biaya kendaraan.
+- Transaksi baru disimpan lokal tanpa sinkron otomatis; data dikirim saat
+  sinkron berikutnya.
 
 ## Build APK
 

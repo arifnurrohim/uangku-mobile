@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.2.7] - 2027-01-01
+
+### Added
+
+- Level tangki setelah isi pada form transaksi bahan bakar kini memakai
+  satuan liter sesuai kapasitas tangki kendaraan, dengan slider dan input
+  angka manual yang tersinkron. Nilai liter dikonversi ke persen untuk
+  disimpan dan tetap kompatibel dengan API.
+- Riwayat biaya kendaraan menampilkan level tangki dalam liter bila kapasitas
+  tangki tersedia, atau persen bila belum diatur.
+
+### Changed
+
+- Kapasitas tangki kendaraan perlu diatur sebelum mencatat level tangki bahan
+  bakar dalam liter; form menampilkan petunjuk jika kapasitas belum diisi.
+- Transaksi baru disimpan lokal tanpa memicu sinkron otomatis. Perubahan
+  dikirim saat sinkron berikutnya, misalnya lewat tombol sinkron, pull to
+  refresh, atau jadwal sinkron.
+- Sinkronisasi mengikuti perubahan web UangKu 0.8.1–0.8.2.
+- Versi aplikasi menjadi `0.2.7+9`.
+
 ## [0.2.6] - 2026-12-15
 
 ### Added
