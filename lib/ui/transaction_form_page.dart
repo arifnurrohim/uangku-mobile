@@ -383,9 +383,11 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                           }
                         }
                         final vehicle = selected;
-                        if (vehicle?.vehicleLocalId == null) return const SizedBox.shrink();
+                        if (vehicle == null || vehicle.vehicleLocalId == null) {
+                          return const SizedBox.shrink();
+                        }
                         _configureTank(vehicle);
-                        final tankSize = vehicle!.vehicleTankSize;
+                        final tankSize = vehicle.vehicleTankSize;
                         final fuel = _vehicleExpenseType == 'fuel';
                         final levelLiters = _fuelLevelLiters
                             .clamp(0.0, tankSize > 0 ? tankSize : 0.0)
@@ -403,7 +405,7 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                                 Row(
                                   children: [
                                     Icon(
-                                      vehicle!.vehicleKind == 'motorcycle'
+                                      vehicle.vehicleKind == 'motorcycle'
                                           ? Icons.two_wheeler_rounded
                                           : Icons.directions_car_rounded,
                                     ),
@@ -616,7 +618,9 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  'Perubahan disimpan lokal. Jika offline, data dikirim saat koneksi tersedia.',
+                  _editing
+                      ? tr('Perubahan disimpan lokal. Jika offline, data dikirim saat koneksi tersedia.')
+                      : tr('Transaksi baru disimpan lokal dan dikirim saat sinkron berikutnya.'),
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,

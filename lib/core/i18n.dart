@@ -422,6 +422,7 @@ class AppLocale {
     "Transaksi baru": "New transaction",
     "Transaksi baru di kategori ini terhubung ke kendaraan.": "New transactions in this category are linked to a vehicle.",
     "Transaksi baru disimpan di perangkat dan dikirim otomatis saat online.": "New transactions are saved on the device and sent automatically when online.",
+    "Transaksi baru disimpan lokal dan dikirim saat sinkron berikutnya.": "New transactions are saved locally and sent on the next sync.",
     "Transaksi belum memiliki ID server.": "The transaction has no server ID yet.",
     "Transaksi dengan kategori ini akan menjadi \"Tanpa kategori\". Anggaran kategori juga ikut terhapus.": "Transactions in this category will become \"Uncategorized\". The category budget will also be deleted.",
     "Transaksi dengan kategori ini akan menjadi \\\"Tanpa kategori\\\". Anggaran kategori juga ikut terhapus.": "Transactions in this category will become \"Uncategorized\". The category budget will also be deleted.",
