@@ -4,183 +4,187 @@
 
 ### Fixed
 
-- Kolom pencarian di Riwayat tidak lagi kehilangan fokus atau menutup keyboard
-  saat mengetik karakter pertama.
+- The search bar in History no longer loses focus or closes the keyboard when
+  typing the first character.
 
 ### Changed
 
-- Versi aplikasi menjadi `0.2.9+11`.
+- App version bumped to `0.2.9+11`.
 
 ## [0.2.8] - 2027-01-02
 
 ### Added
 
-- Menu **Tentang UangKu** kini memeriksa rilis terbaru di GitHub, menampilkan
-  catatan rilis, dan membuka APK yang sesuai dengan arsitektur perangkat.
+- The **About UangKu** menu now checks for the latest release on GitHub,
+  displays release notes, and opens the APK matching the device architecture.
 
 ### Changed
 
-- Saat modul Kendaraan diaktifkan di Pengaturan, menu Kendaraan dipindah ke
-  tab bawah. Label tab **Lainnya** diganti menjadi **Pengaturan**.
-- Pencarian di Riwayat kini mencakup semua periode, bukan hanya bulan yang
-  sedang dipilih. Pemilih periode disembunyikan saat pencarian aktif.
-- Label jenis kendaraan, bahan bakar, dan jenis biaya kendaraan kini ikut
-  diterjemahkan saat bahasa Inggris dipilih.
-- Versi aplikasi menjadi `0.2.8+10`.
+- When the Vehicles module is enabled in Settings, the Vehicles menu moves to
+  the bottom tab bar. The **More** tab label is renamed to **Settings**.
+- History search now covers all periods instead of only the selected month. The
+  period selector is hidden while search is active.
+- Vehicle type, fuel type, and vehicle expense type labels are now translated
+  when English is selected.
+- App version bumped to `0.2.8+10`.
 
 ## [0.2.7] - 2027-01-01
 
 ### Added
 
-- Level tangki setelah isi pada form transaksi bahan bakar kini memakai
-  satuan liter sesuai kapasitas tangki kendaraan, dengan slider dan input
-  angka manual yang tersinkron. Nilai liter dikonversi ke persen untuk
-  disimpan dan tetap kompatibel dengan API.
-- Riwayat biaya kendaraan menampilkan level tangki dalam liter bila kapasitas
-  tangki tersedia, atau persen bila belum diatur.
+- Tank level after refueling on the fuel transaction form now uses liters based
+  on the vehicle's tank capacity, with a synchronized slider and manual number
+  input. Liter values are converted to percentages for storage and remain
+  compatible with the API.
+- Vehicle expense history displays the tank level in liters when tank capacity
+  is available, or as a percentage if not set.
 
 ### Changed
 
-- Kapasitas tangki kendaraan perlu diatur sebelum mencatat level tangki bahan
-  bakar dalam liter; form menampilkan petunjuk jika kapasitas belum diisi.
-- Transaksi baru disimpan lokal tanpa memicu sinkron otomatis. Perubahan
-  dikirim saat sinkron berikutnya, misalnya lewat tombol sinkron, pull to
-  refresh, atau jadwal sinkron.
-- Sinkronisasi mengikuti perubahan web UangKu 0.8.1–0.8.2.
-- Versi aplikasi menjadi `0.2.7+9`.
+- Vehicle tank capacity must be set before recording fuel tank levels in liters;
+  the form shows a hint if capacity is not filled in yet.
+- New transactions are saved locally without triggering automatic sync. Changes
+  are sent on the next sync, such as via the sync button, pull-to-refresh, or
+  scheduled sync.
+- Sync follows changes from UangKu web 0.8.1–0.8.2.
+- App version bumped to `0.2.7+9`.
 
 ## [0.2.6] - 2026-12-15
 
 ### Added
 
-- Nominal cepat transaksi kini dapat dikelola per akun, maksimal 12 nominal.
-  Bawaan akun baru: `25.000`, `50.000`, `100.000`, dan `250.000`.
-- Tombol kalkulator pada input nominal transaksi dan anggaran. Kalkulator
-  mendukung `+`, `−`, `×`, `÷`, desimal, dan tanda negatif.
-- Nominal cepat tampil sebagai tombol di formulir transaksi baru dan edit.
+- Quick transaction amounts can now be managed per account, up to 12 amounts.
+  Defaults for new accounts: `25.000`, `50.000`, `100.000`, and `250.000`.
+- Calculator button on transaction and budget amount inputs. The calculator
+  supports `+`, `−`, `×`, `÷`, decimals, and negative signs.
+- Quick amounts appear as buttons on the new and edit transaction forms.
 
 ### Changed
 
-- Sinkronisasi pengaturan mobile mengikuti `quickAmounts` dari web UangKu
-  0.7.x. Perubahan nominal cepat dari web ikut masuk ke perangkat.
-- Versi aplikasi menjadi `0.2.6+8`.
+- Mobile settings sync follows `quickAmounts` from UangKu web 0.7.x. Quick
+  amount changes from the web are pulled to the device.
+- App version bumped to `0.2.6+8`.
 
 ### Fixed
 
-- Kartu **Anggaran bulan ini** dan progres anggaran kategori di Ringkasan
-  ikut disembunyikan saat modul Anggaran dinonaktifkan.
+- The **This month's budget** card and category budget progress on the Summary
+  screen are now hidden when the Budget module is disabled.
 
 ## [0.2.5] - 2026-12-12
 
 ### Changed
 
-- Menu **Logout** dipindahkan dari halaman Pengaturan ke tab **Lainnya**, tepat
-  di bawah **Tentang UangKu**. Dialog konfirmasi keluar tetap dipertahankan.
-- Versi aplikasi menjadi `0.2.5+7`.
+- The **Logout** menu was moved from the Settings page to the **More** tab,
+  right below **About UangKu**. The logout confirmation dialog is preserved.
+- App version bumped to `0.2.5+7`.
 
 ## [0.2.4] - 2026-12-12
 
 ### Added
 
-- Pilihan **emoji kategori** di samping ikon dasar, termasuk emoji kustom yang
-  sudah tersimpan. Emoji dirender lokal tanpa layanan eksternal.
-- Ringkasan **rata-rata konsumsi** dan **konsumsi terakhir** kendaraan dalam
-  L/100km, memakai level tangki bila tersedia dan fallback full-to-full.
-- **Pengingat perawatan oli** berdasarkan interval kilometer dan bulan.
+- **Category emoji** picker alongside basic icons, including previously saved
+  custom emojis. Emojis are rendered locally without external services.
+- **Average consumption** and **last consumption** vehicle summaries in
+  L/100km, using tank level when available with full-to-full fallback.
+- **Oil change maintenance reminders** based on kilometer and month intervals.
 
 ### Changed
 
-- Default akun baru mengikuti web 0.6.1: tombol tambah transaksi floating
-  kanan, modul anggaran nonaktif, waktu transaksi nonaktif, kendaraan
-  nonaktif, periode fiskal tanggal 1, dan bahasa Indonesia.
-- Tema bawaan perangkat baru menjadi **Catppuccin Mocha**; tema yang sudah
-  tersimpan tetap dipertahankan.
-- Versi aplikasi menjadi `0.2.4+6`.
+- New account defaults follow web 0.6.1: floating add-transaction button on the
+  right, budget module disabled, transaction time disabled, vehicles disabled,
+  fiscal period starting on day 1, and Indonesian language.
+- Default theme for new devices is now **Catppuccin Mocha**; already saved
+  themes are preserved.
+- App version bumped to `0.2.4+6`.
 
 ## [0.2.3] - 2026-12-12
 
 ### Added
 
-- Tombol **Coba akun demo** di halaman masuk. Aplikasi membuat akun demo baru
-  di server, langsung masuk, dan menarik data contoh tanpa perlu username atau
-  kata sandi.
-- Penanda akun demo di halaman Lainnya dan Pengaturan, termasuk informasi bahwa
-  data demo direset otomatis setelah 24 jam.
+- **Try demo account** button on the login screen. The app creates a new demo
+  account on the server, logs in directly, and fetches sample data without
+  needing a username or password.
+- Demo account indicator on the More and Settings pages, including notice that
+  demo data is automatically reset after 24 hours.
 
 ### Changed
 
-- Versi aplikasi menjadi `0.2.3+5`.
+- App version bumped to `0.2.3+5`.
 
 ## [0.2.2] - 2026-12-11
 
 ### Added
 
-- Pilihan bahasa **Indonesia/English**; label UI, dialog, validasi, tombol, dan
-  format tanggal mengikuti bahasa yang dipilih.
-- Toggle fitur **Anggaran**; menu Anggaran disembunyikan dari navigasi saat nonaktif.
-- Toggle fitur **Kendaraan** di Pengaturan.
-- Modul kendaraan: daftar, tambah, edit, hapus, detail kendaraan, ringkasan
-  biaya/BBM/odometer, dan penghubung kategori ke kendaraan.
-- Kolom kendaraan pada form transaksi: jenis biaya, odometer, liter BBM, dan
-  level tangki.
-- Sinkronisasi kendaraan, penghubung kategori-kendaraan, serta field kendaraan
-  pada transaksi.
-- Label kendaraan pada riwayat dan transaksi terbaru.
+- **Indonesian/English** language switcher; UI labels, dialogs, validations,
+  buttons, and date formats follow the selected language.
+- **Budget** feature toggle; the Budget menu is hidden from navigation when
+  disabled.
+- **Vehicles** feature toggle in Settings.
+- Vehicles module: list, add, edit, delete, vehicle details,
+  expense/fuel/odometer summaries, and category-to-vehicle linking.
+- Vehicle fields on the transaction form: expense type, odometer, fuel liters,
+  and tank level.
+- Sync support for vehicles, category-vehicle links, and vehicle fields on
+  transactions.
+- Vehicle labels in history and recent transactions.
 
 ### Changed
 
-- Sinkronisasi settings sekarang mengirim `budgetEnabled`, `vehicleEnabled`,
-  dan `language`.
-- Skema database lokal naik ke versi 2 dengan migrasi kolom kendaraan.
-- Versi aplikasi menjadi `0.2.2+4`.
+- Settings sync now sends `budgetEnabled`, `vehicleEnabled`, and `language`.
+- Local database schema upgraded to version 2 with vehicle column migrations.
+- App version bumped to `0.2.2+4`.
 
 ## [0.2.1] - 2026-12-11
 
 ### Added
 
-- Tema **Catppuccin** Mocha dengan aksen Lavender di halaman Pengaturan.
-- Jadwal sinkron **Tiap hari** selain saat dibuka, tiap jam, dan tiap minggu.
+- **Catppuccin** Mocha theme with Lavender accent on the Settings page.
+- **Daily** sync schedule in addition to on-open, hourly, and weekly.
 
 ### Changed
 
-- Versi aplikasi menjadi `0.2.1+3`.
+- App version bumped to `0.2.1+3`.
 
 ## [0.2.0] - 2026-12-11
 
 ### Added
 
-- Pengaturan input waktu transaksi; kolom waktu disembunyikan pada transaksi
-  baru saat fitur nonaktif.
-- Pengaturan posisi tombol tambah transaksi: header, kiri, atau kanan.
-- Pengaturan fitur dan posisi tombol disinkronkan dengan API UangKu.
+- Transaction time input setting; the time field is hidden on new transactions
+  when disabled.
+- Add-transaction button position setting: header, left, or right.
+- Feature settings and button position are synced with the UangKu API.
 
 ### Changed
 
-- Logout hanya tersedia di halaman Pengaturan dengan dialog Ya/Tidak.
-- Build APK sekarang memakai `--split-per-abi` untuk arm32 dan arm64 saja.
-- Versi aplikasi menjadi `0.2.0+2`.
+- Logout is only available on the Settings page with a Yes/No dialog.
+- APK builds now use `--split-per-abi` for arm32 and arm64 only.
+- App version bumped to `0.2.0+2`.
 
 ### Fixed
 
-- Sinkronisasi snapshot membaca `transactionTimeEnabled` dan
-  `addButtonPosition` dari server.
+- Snapshot sync now reads `transactionTimeEnabled` and `addButtonPosition` from
+  the server.
 
 ## [0.1.0] - 2026-12-09
 
 ### Added
 
-- Aplikasi Android offline-first untuk mencatat pemasukan, pengeluaran, anggaran, dan kategori.
-- Sinkronisasi otomatis saat aplikasi dibuka, setiap jam, atau setiap minggu.
-- Login dan pendaftaran akun melalui API UangKu.
-- Grafik 6/12 bulan, proporsi pengeluaran, dan peringatan overspending.
-- Ekspor/impor CSV, tema terang/gelap, dan pengaturan periode fiskal 1–31.
+- Offline-first Android app for tracking income, expenses, budgets, and
+  categories.
+- Automatic sync on app open, hourly, or weekly.
+- Account login and registration via the UangKu API.
+- 6/12-month charts, expense breakdown, and overspending warnings.
+- CSV export/import, light/dark themes, and fiscal period settings (days 1–31).
 
 ### Changed
 
-- Nama paket Android menjadi `app.arifnurrohim.uangku`.
-- Ikon aplikasi memakai ikon Material `account_balance_wallet` dengan adaptive icon.
+- Android package name changed to `app.arifnurrohim.uangku`.
+- App icon uses the Material `account_balance_wallet` icon with an adaptive
+  icon.
 
 ### Fixed
 
-- Build Termux memakai salinan proyek di `$HOME` dan override `aapt2` hanya untuk lingkungan Termux.
-- Konfigurasi signing release dibaca dari environment dan tidak disimpan di repositori.
+- Termux builds use a project copy in `$HOME` and override `aapt2` only in the
+  Termux environment.
+- Release signing configuration is read from environment variables and not
+  stored in the repository.
