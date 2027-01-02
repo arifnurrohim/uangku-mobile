@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.9] - 2027-01-02
+
+### Fixed
+
+- Kolom pencarian di Riwayat tidak lagi kehilangan fokus atau menutup keyboard
+  saat mengetik karakter pertama.
+
+### Changed
+
+- Versi aplikasi menjadi `0.2.9+11`.
+
 ## [0.2.8] - 2027-01-02
 
 ### Added

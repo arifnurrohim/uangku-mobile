@@ -61,17 +61,21 @@ class _HistoryPageState extends State<HistoryPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
             children: [
-              if (!searching) ...[
-                MonthSelector(
-                  month: month,
-                  fiscalStartDay: state.fiscalStartDay,
-                  onPrevious: () =>
-                      setState(() => _month = _shiftMonth(month, -1)),
-                  onNext: () => setState(() => _month = _shiftMonth(month, 1)),
-                ),
-                const SizedBox(height: 10),
-              ],
+              if (!searching)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: MonthSelector(
+                    month: month,
+                    fiscalStartDay: state.fiscalStartDay,
+                    onPrevious: () =>
+                        setState(() => _month = _shiftMonth(month, -1)),
+                    onNext: () => setState(() => _month = _shiftMonth(month, 1)),
+                  ),
+                )
+              else
+                const SizedBox.shrink(),
               TextField(
+                key: const ValueKey('history-search'),
                 controller: _search,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
