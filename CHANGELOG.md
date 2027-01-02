@@ -23,6 +23,10 @@
 - Sinkronisasi mengikuti perubahan web UangKu 0.8.1–0.8.2.
 - Saat modul Kendaraan diaktifkan di Pengaturan, menu Kendaraan dipindah ke
   tab bawah. Label tab **Lainnya** diganti menjadi **Pengaturan**.
+- Pencarian di Riwayat kini mencakup semua periode, bukan hanya bulan yang
+  sedang dipilih. Pemilih periode disembunyikan saat pencarian aktif.
+- Label jenis kendaraan, bahan bakar, dan jenis biaya kendaraan kini ikut
+  diterjemahkan saat bahasa Inggris dipilih.
 - Versi aplikasi menjadi `0.2.7+9`.
 
 ## [0.2.6] - 2026-12-15

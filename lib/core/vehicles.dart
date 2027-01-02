@@ -1,15 +1,17 @@
+import 'i18n.dart';
+
 String vehicleKindLabel(String kind) {
-  if (kind == 'motorcycle') return 'Motor';
-  if (kind == 'other') return 'Lainnya';
-  return 'Mobil';
+  if (kind == 'motorcycle') return tr('Motor');
+  if (kind == 'other') return tr('Lainnya');
+  return tr('Mobil');
 }
 
 String vehicleFuelLabel(String fuel) {
-  if (fuel == 'diesel') return 'Diesel';
-  if (fuel == 'electric') return 'Listrik';
-  if (fuel == 'hybrid') return 'Hybrid';
-  if (fuel == 'other') return 'Lainnya';
-  return 'Bensin';
+  if (fuel == 'diesel') return tr('Diesel');
+  if (fuel == 'electric') return tr('Listrik');
+  if (fuel == 'hybrid') return tr('Hybrid');
+  if (fuel == 'other') return tr('Lainnya');
+  return tr('Bensin');
 }
 
 const vehicleExpenseTypes = [
@@ -26,21 +28,21 @@ const vehicleExpenseTypes = [
 String vehicleExpenseLabel(String type) {
   switch (type) {
     case 'fuel':
-      return 'Bahan bakar';
+      return tr('Bahan bakar');
     case 'service':
-      return 'Servis';
+      return tr('Servis');
     case 'oil':
-      return 'Oli';
+      return tr('Oli');
     case 'insurance':
-      return 'Asuransi';
+      return tr('Asuransi');
     case 'tax':
-      return 'Pajak';
+      return tr('Pajak');
     case 'purchase':
-      return 'Pembelian';
+      return tr('Pembelian');
     case 'accessories':
-      return 'Aksesori';
+      return tr('Aksesori');
     default:
-      return 'Biaya lain';
+      return tr('Biaya lain');
   }
 }
 

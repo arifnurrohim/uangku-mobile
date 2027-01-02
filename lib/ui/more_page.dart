@@ -155,7 +155,7 @@ class _MorePageState extends State<MorePage> {
           ),
         ),
         const SizedBox(height: 18),
-        const SectionHeader(title: 'Lainnya'),
+        const SectionHeader(title: 'Lain-lain'),
         const SizedBox(height: 8),
         SurfaceCard(
           padding: const EdgeInsets.symmetric(vertical: 4),

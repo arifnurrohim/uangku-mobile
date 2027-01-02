@@ -258,7 +258,8 @@ class AppLocale {
     "Konsumsi terakhir {value}": "Last consumption {value}",
     "Koral": "Coral",
     "Kuning": "Yellow",
-    "Lainnya": "More",
+    "Lain-lain": "More",
+    "Lainnya": "Other",
     "Level tangki harus antara 0 dan 100 persen.":
         "Tank level must be between 0 and 100 percent.",
     "Level tangki harus antara 0 dan {max} liter.":
@@ -276,6 +277,7 @@ class AppLocale {
     "Masukkan nominal lebih dari 0.": "Enter an amount greater than 0.",
     "Masukkan nominal yang valid.": "Enter a valid amount.",
     "Memuat UangKu…": "Loading UangKu…",
+    "Mencari di semua periode": "Searching all periods",
     "Menghubungkan...": "Connecting...",
     "Menu anggaran, grafik kategori, dan pengingat batas belanja.":
         "Budget menu, category chart, and spending-limit reminders.",
