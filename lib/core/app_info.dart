@@ -1,6 +1,6 @@
 class AppInfo {
-  static const version = '0.2.7';
-  static const buildNumber = 9;
+  static const version = '0.2.8';
+  static const buildNumber = 10;
   static const versionLabel = '$version+$buildNumber';
 
   static const releasesApiUrl =

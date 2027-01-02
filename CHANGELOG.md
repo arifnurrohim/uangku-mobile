@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.2.8] - 2027-01-02
+
+### Added
+
+- Menu **Tentang UangKu** kini memeriksa rilis terbaru di GitHub, menampilkan
+  catatan rilis, dan membuka APK yang sesuai dengan arsitektur perangkat.
+
+### Changed
+
+- Saat modul Kendaraan diaktifkan di Pengaturan, menu Kendaraan dipindah ke
+  tab bawah. Label tab **Lainnya** diganti menjadi **Pengaturan**.
+- Pencarian di Riwayat kini mencakup semua periode, bukan hanya bulan yang
+  sedang dipilih. Pemilih periode disembunyikan saat pencarian aktif.
+- Label jenis kendaraan, bahan bakar, dan jenis biaya kendaraan kini ikut
+  diterjemahkan saat bahasa Inggris dipilih.
+- Versi aplikasi menjadi `0.2.8+10`.
+
 ## [0.2.7] - 2027-01-01
 
 ### Added
@@ -10,8 +27,6 @@
   disimpan dan tetap kompatibel dengan API.
 - Riwayat biaya kendaraan menampilkan level tangki dalam liter bila kapasitas
   tangki tersedia, atau persen bila belum diatur.
-- Menu **Tentang UangKu** kini memeriksa rilis terbaru di GitHub, menampilkan
-  catatan rilis, dan membuka APK yang sesuai dengan arsitektur perangkat.
 
 ### Changed
 
@@ -21,12 +36,6 @@
   dikirim saat sinkron berikutnya, misalnya lewat tombol sinkron, pull to
   refresh, atau jadwal sinkron.
 - Sinkronisasi mengikuti perubahan web UangKu 0.8.1–0.8.2.
-- Saat modul Kendaraan diaktifkan di Pengaturan, menu Kendaraan dipindah ke
-  tab bawah. Label tab **Lainnya** diganti menjadi **Pengaturan**.
-- Pencarian di Riwayat kini mencakup semua periode, bukan hanya bulan yang
-  sedang dipilih. Pemilih periode disembunyikan saat pencarian aktif.
-- Label jenis kendaraan, bahan bakar, dan jenis biaya kendaraan kini ikut
-  diterjemahkan saat bahasa Inggris dipilih.
 - Versi aplikasi menjadi `0.2.7+9`.
 
 ## [0.2.6] - 2026-12-15

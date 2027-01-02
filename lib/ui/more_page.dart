@@ -542,7 +542,10 @@ class _MorePageState extends State<MorePage> {
     if (preferred == null) return null;
     for (final asset in assets) {
       final name = asset.name.toLowerCase();
-      if (name.endsWith('.apk') && name.contains(preferred)) {
+      if (!name.endsWith('.apk')) continue;
+      if (preferred == 'arm64' && name.contains('arm64')) return asset;
+      if (preferred == 'arm32' &&
+          (name.contains('arm32') || name.contains('armeabi-v7a'))) {
         return asset;
       }
     }
