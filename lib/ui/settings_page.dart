@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
+
 import '../core/app_text.dart';
+
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -23,7 +25,10 @@ class SettingsPage extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 40),
         children: [
           if (state.errorMessage != null) ...[
-            ErrorBanner(message: state.errorMessage!, onDismiss: state.clearError),
+            ErrorBanner(
+              message: state.errorMessage!,
+              onDismiss: state.clearError,
+            ),
             const SizedBox(height: 12),
           ],
           SurfaceCard(
@@ -135,7 +140,9 @@ class SettingsPage extends StatelessWidget {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                   secondary: const Icon(Icons.schedule_rounded),
                   title: const Text('Input waktu transaksi'),
-                  subtitle: const Text('Tampilkan kolom waktu saat mencatat transaksi baru.'),
+                  subtitle: const Text(
+                    'Tampilkan kolom waktu saat mencatat transaksi baru.',
+                  ),
                   value: state.transactionTimeEnabled,
                   onChanged: state.setTransactionTimeEnabled,
                 ),
@@ -153,7 +160,9 @@ class SettingsPage extends StatelessWidget {
                   contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                   secondary: const Icon(Icons.directions_car_outlined),
                   title: const Text('Kendaraan'),
-                  subtitle: const Text('Tampilkan menu kendaraan dan biaya kendaraan.'),
+                  subtitle: const Text(
+                    'Tampilkan tab Kendaraan dan biaya kendaraan.',
+                  ),
                   value: state.vehicleEnabled,
                   onChanged: state.setVehicleEnabled,
                 ),
@@ -183,8 +192,8 @@ class SettingsPage extends StatelessWidget {
           Text(
             'Atur nominal yang tampil sebagai tombol cepat saat mencatat transaksi.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 20),
           const SectionHeader(title: 'Tombol tambah transaksi'),
@@ -210,7 +219,8 @@ class SettingsPage extends StatelessWidget {
                 ),
               ],
               selected: {state.addButtonPosition},
-              onSelectionChanged: (value) => state.setAddButtonPosition(value.first),
+              onSelectionChanged: (value) =>
+                  state.setAddButtonPosition(value.first),
             ),
           ),
           const SizedBox(height: 20),
@@ -240,10 +250,16 @@ class SettingsPage extends StatelessWidget {
                     value: state.syncInterval,
                     underline: const SizedBox.shrink(),
                     items: const [
-                      DropdownMenuItem(value: 'launch', child: Text('Saat dibuka')),
+                      DropdownMenuItem(
+                        value: 'launch',
+                        child: Text('Saat dibuka'),
+                      ),
                       DropdownMenuItem(value: 'hour', child: Text('Tiap jam')),
                       DropdownMenuItem(value: 'day', child: Text('Tiap hari')),
-                      DropdownMenuItem(value: 'week', child: Text('Tiap minggu')),
+                      DropdownMenuItem(
+                        value: 'week',
+                        child: Text('Tiap minggu'),
+                      ),
                     ],
                     onChanged: (value) {
                       if (value != null) state.setSyncInterval(value);
@@ -255,7 +271,11 @@ class SettingsPage extends StatelessWidget {
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.dns_outlined),
                   title: const Text('Server API'),
-                  subtitle: Text(state.baseUrl, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  subtitle: Text(
+                    state.baseUrl,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   trailing: const Icon(Icons.edit_outlined),
                   onTap: () => _editServer(context, state),
                 ),
@@ -266,9 +286,9 @@ class SettingsPage extends StatelessWidget {
           Text(
             'Perubahan tanggal periode memengaruhi ringkasan, riwayat, anggaran, dan grafik. Tanggal 29–31 mengikuti akhir bulan bila bulan lebih pendek.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  height: 1.45,
-                ),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              height: 1.45,
+            ),
           ),
           const SizedBox(height: 20),
           OutlinedButton.icon(
@@ -295,7 +315,9 @@ class SettingsPage extends StatelessWidget {
   }
 
   Future<void> _editFiscalStart(BuildContext context, AppState state) async {
-    final controller = TextEditingController(text: state.fiscalStartDay.toString());
+    final controller = TextEditingController(
+      text: state.fiscalStartDay.toString(),
+    );
     final result = await showDialog<int>(
       context: context,
       builder: (context) => AlertDialog(
@@ -311,7 +333,10 @@ class SettingsPage extends StatelessWidget {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Batal'),
+          ),
           FilledButton(
             onPressed: () {
               final day = int.tryParse(controller.text);
@@ -343,7 +368,10 @@ class SettingsPage extends StatelessWidget {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Batal'),
+          ),
           FilledButton(
             onPressed: () {
               final value = controller.text.trim();

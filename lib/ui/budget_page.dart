@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart' hide Text;
+
 import '../core/app_text.dart';
 import '../core/i18n.dart';
+
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -28,7 +30,8 @@ class _BudgetPageState extends State<BudgetPage> {
     return FutureBuilder<List<dynamic>>(
       future: Future.wait([state.categories(), state.summary(month)]),
       builder: (context, snapshot) {
-        final categories = (snapshot.data?[0] as List<CategoryRecord>?) ?? const [];
+        final categories =
+            (snapshot.data?[0] as List<CategoryRecord>?) ?? const [];
         final summary = snapshot.data?[1] as PeriodSummary?;
         final progress = <String, CategoryProgress>{
           for (final item in summary?.categories ?? const <CategoryProgress>[])
@@ -42,7 +45,8 @@ class _BudgetPageState extends State<BudgetPage> {
               MonthSelector(
                 month: month,
                 fiscalStartDay: state.fiscalStartDay,
-                onPrevious: () => setState(() => _month = _shiftMonth(month, -1)),
+                onPrevious: () =>
+                    setState(() => _month = _shiftMonth(month, -1)),
                 onNext: () => setState(() => _month = _shiftMonth(month, 1)),
               ),
               const SizedBox(height: 8),
@@ -56,17 +60,13 @@ class _BudgetPageState extends State<BudgetPage> {
                           Expanded(
                             child: Text(
                               'Total anggaran',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleSmall
+                              style: Theme.of(context).textTheme.titleSmall
                                   ?.copyWith(fontWeight: FontWeight.w800),
                             ),
                           ),
                           Text(
                             rupiah(summary.budgetTotal),
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
+                            style: Theme.of(context).textTheme.titleMedium
                                 ?.copyWith(fontWeight: FontWeight.w900),
                           ),
                         ],
@@ -76,7 +76,8 @@ class _BudgetPageState extends State<BudgetPage> {
                         value: summary.budgetTotal > 0
                             ? summary.budgetSpent / summary.budgetTotal
                             : 0,
-                        color: summary.budgetTotal > 0 &&
+                        color:
+                            summary.budgetTotal > 0 &&
                                 summary.budgetSpent > summary.budgetTotal
                             ? Theme.of(context).colorScheme.error
                             : successColor(context),
@@ -86,8 +87,8 @@ class _BudgetPageState extends State<BudgetPage> {
                       Text(
                         'Terpakai ${rupiah(summary.budgetSpent)} dari ${rupiah(summary.budgetTotal)}',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -105,7 +106,7 @@ class _BudgetPageState extends State<BudgetPage> {
                   child: EmptyState(
                     icon: Icons.category_outlined,
                     title: 'Belum ada kategori',
-                    message: 'Tambahkan kategori terlebih dahulu di menu Lainnya.',
+                    message: 'Tambahkan kategori terlebih dahulu di menu Pengaturan.',
                   ),
                 )
               else
@@ -120,7 +121,11 @@ class _BudgetPageState extends State<BudgetPage> {
                           onTap: () => _editBudget(
                             category,
                             progress[category.localId] ??
-                                CategoryProgress(category: category, spent: 0, budget: 0),
+                                CategoryProgress(
+                                  category: category,
+                                  spent: 0,
+                                  budget: 0,
+                                ),
                           ),
                         ),
                     ],
@@ -133,8 +138,12 @@ class _BudgetPageState extends State<BudgetPage> {
     );
   }
 
-  Future<void> _editBudget(CategoryRecord category, CategoryProgress progress) async {
-    final month = _month ?? currentPeriod(context.read<AppState>().fiscalStartDay);
+  Future<void> _editBudget(
+    CategoryRecord category,
+    CategoryProgress progress,
+  ) async {
+    final month =
+        _month ?? currentPeriod(context.read<AppState>().fiscalStartDay);
     final controller = TextEditingController(
       text: progress.budget > 0 ? progress.budget.toString() : '',
     );
@@ -178,11 +187,15 @@ class _BudgetPageState extends State<BudgetPage> {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Batal'),
+          ),
           FilledButton(
             onPressed: () => Navigator.pop(
               context,
-              int.tryParse(controller.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0,
+              int.tryParse(controller.text.replaceAll(RegExp(r'[^0-9]'), '')) ??
+                  0,
             ),
             child: const Text('Simpan'),
           ),
@@ -192,10 +205,10 @@ class _BudgetPageState extends State<BudgetPage> {
     controller.dispose();
     if (result == null || !mounted) return;
     await context.read<AppState>().setBudget(
-          category: category,
-          month: month,
-          amount: result,
-        );
+      category: category,
+      month: month,
+      amount: result,
+    );
   }
 
   String _shiftMonth(String month, int delta) {
@@ -210,7 +223,11 @@ class _BudgetRow extends StatelessWidget {
   final CategoryProgress? progress;
   final VoidCallback onTap;
 
-  const _BudgetRow({required this.category, required this.progress, required this.onTap});
+  const _BudgetRow({
+    required this.category,
+    required this.progress,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -220,7 +237,9 @@ class _BudgetRow extends StatelessWidget {
     final ratio = budget > 0 ? spent / budget : 0.0;
     final color = budget == 0
         ? theme.colorScheme.onSurfaceVariant
-        : (ratio > 1 ? theme.colorScheme.error : colorForToken(context, category.color));
+        : (ratio > 1
+              ? theme.colorScheme.error
+              : colorForToken(context, category.color));
 
     return InkWell(
       borderRadius: BorderRadius.circular(14),
@@ -237,7 +256,9 @@ class _BudgetRow extends StatelessWidget {
                 children: [
                   Text(
                     category.name,
-                    style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -256,7 +277,11 @@ class _BudgetRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Icon(Icons.edit_outlined, size: 20, color: theme.colorScheme.onSurfaceVariant),
+            Icon(
+              Icons.edit_outlined,
+              size: 20,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ],
         ),
       ),

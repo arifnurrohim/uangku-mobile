@@ -1,19 +1,24 @@
 import 'dart:convert';
+import 'dart:ffi' show Abi;
 import 'dart:io';
 
 import 'package:flutter/material.dart' hide Text;
+
 import '../core/app_text.dart';
+import '../core/app_info.dart';
 import '../core/i18n.dart';
+
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../core/theme.dart';
+import '../core/update_checker.dart';
 import '../state/app_state.dart';
 import 'categories_page.dart';
 import 'settings_page.dart';
-import 'vehicles_page.dart';
 import 'widgets.dart';
 
 class MorePage extends StatefulWidget {
@@ -25,6 +30,7 @@ class MorePage extends StatefulWidget {
 
 class _MorePageState extends State<MorePage> {
   bool _busy = false;
+  bool _checkingUpdate = false;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +48,10 @@ class _MorePageState extends State<MorePage> {
                       .characters
                       .first
                       .toUpperCase(),
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 20),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 20,
+                  ),
                 ),
               ),
               const SizedBox(width: 14),
@@ -51,10 +60,10 @@ class _MorePageState extends State<MorePage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      state.isDemo ? 'Akun demo' : (state.username ?? 'Pengguna'),
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
+                      state.isDemo
+                          ? 'Akun demo'
+                          : (state.username ?? 'Pengguna'),
+                      style: Theme.of(context).textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     if (state.isDemo) ...[
@@ -62,8 +71,8 @@ class _MorePageState extends State<MorePage> {
                       Text(
                         'Data demo direset otomatis setelah 24 jam.',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.primary,
-                            ),
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                       ),
                     ],
                     const SizedBox(height: 2),
@@ -72,10 +81,10 @@ class _MorePageState extends State<MorePage> {
                           ? '${state.pending} perubahan menunggu sinkron'
                           : 'Semua perubahan tersinkron',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: state.pending > 0
-                                ? warningColor(context)
-                                : Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
+                        color: state.pending > 0
+                            ? warningColor(context)
+                            : Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -96,7 +105,10 @@ class _MorePageState extends State<MorePage> {
         ),
         if (state.errorMessage != null) ...[
           const SizedBox(height: 10),
-          ErrorBanner(message: state.errorMessage!, onDismiss: state.clearError),
+          ErrorBanner(
+            message: state.errorMessage!,
+            onDismiss: state.clearError,
+          ),
         ],
         const SizedBox(height: 18),
         const SectionHeader(title: 'Kelola'),
@@ -111,13 +123,6 @@ class _MorePageState extends State<MorePage> {
                 subtitle: 'Atur ikon dan warna kategori',
                 onTap: () => _push(const CategoriesPage()),
               ),
-              if (state.vehicleEnabled)
-                _MenuTile(
-                  icon: Icons.directions_car_outlined,
-                  title: 'Kendaraan',
-                  subtitle: 'Catat bahan bakar, servis, dan biaya perawatan',
-                  onTap: () => _push(const VehiclesPage()),
-                ),
               _MenuTile(
                 icon: Icons.settings_outlined,
                 title: 'Pengaturan',
@@ -159,7 +164,8 @@ class _MorePageState extends State<MorePage> {
               _MenuTile(
                 icon: Icons.info_outline_rounded,
                 title: 'Tentang UangKu',
-                subtitle: 'Versi 0.2.7 · offline-first',
+                subtitle: tr('Versi {version} · Ketuk untuk cek update')
+                    .replaceFirst('{version}', AppInfo.version),
                 onTap: _about,
               ),
               _MenuTile(
@@ -198,7 +204,8 @@ class _MorePageState extends State<MorePage> {
       );
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal ekspor: $error')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Gagal ekspor: $error')));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -240,7 +247,8 @@ class _MorePageState extends State<MorePage> {
                   minLines: 6,
                   maxLines: 10,
                   decoration: const InputDecoration(
-                    hintText: 'tanggal,waktu,jenis,kategori,catatan,nominal\n...',
+                    hintText:
+                        'tanggal,waktu,jenis,kategori,catatan,nominal\n...',
                   ),
                 ),
               ],
@@ -248,7 +256,10 @@ class _MorePageState extends State<MorePage> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Batal'),
+          ),
           FilledButton(
             onPressed: () {
               if (controller.text.trim().isNotEmpty) {
@@ -272,7 +283,8 @@ class _MorePageState extends State<MorePage> {
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal impor: $error')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Gagal impor: $error')));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -303,19 +315,255 @@ class _MorePageState extends State<MorePage> {
     await context.read<AppState>().logout();
   }
 
-  void _about() {
-    showAboutDialog(
+  Future<void> _about() async {
+    if (_checkingUpdate) return;
+    _checkingUpdate = true;
+    final navigator = Navigator.of(context, rootNavigator: true);
+    showDialog<void>(
       context: context,
-      applicationName: 'UangKu',
-      applicationVersion: '0.2.7',
-      applicationIcon: const Icon(Icons.account_balance_wallet_rounded, size: 40),
-      children: const [
-        Text(
-          'Pencatat keuangan pribadi dengan periode fleksibel, anggaran, kategori, '
-          'riwayat, grafik, dan sinkronisasi offline-first.',
+      barrierDismissible: false,
+      builder: (_) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          content: Row(
+            children: [
+              const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              const SizedBox(width: 16),
+              Expanded(child: Text(tr('Memeriksa pembaruan...'))),
+            ],
+          ),
         ),
-      ],
+      ),
     );
+    AppUpdateInfo? info;
+    Object? error;
+    try {
+      info = await checkForAppUpdate();
+    } catch (caught) {
+      error = caught;
+    }
+    _checkingUpdate = false;
+    if (navigator.mounted) navigator.pop();
+    if (!mounted) return;
+    if (info != null) {
+      await _showUpdateInfo(info);
+    } else {
+      await _showUpdateError(error);
+    }
+  }
+
+  Future<void> _showUpdateInfo(AppUpdateInfo info) async {
+    if (info.hasUpdate) {
+      final apk = _recommendedApk(info.assets);
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(tr('Pembaruan tersedia')),
+          content: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    tr('Versi terpasang: {version}')
+                        .replaceFirst('{version}', AppInfo.versionLabel),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    tr('Versi terbaru: {version}')
+                        .replaceFirst('{version}', info.version),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                  if (info.releaseName.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      info.releaseName,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                  if (info.releaseNotes.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 200),
+                      child: SingleChildScrollView(
+                        child: Text(
+                          info.releaseNotes,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(tr('Tutup')),
+            ),
+            if (apk != null)
+              TextButton(
+                onPressed: () => _openUrl(info.releaseUrl),
+                child: Text(tr('Halaman rilis')),
+              ),
+            FilledButton(
+              onPressed: () => _openUrl(apk?.url ?? info.releaseUrl),
+              child: Text(
+                apk != null ? tr('Unduh APK') : tr('Buka halaman rilis'),
+              ),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(tr('Tentang UangKu')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.account_balance_wallet_rounded, size: 36),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'UangKu',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 18,
+                        ),
+                      ),
+                      Text('Versi ${AppInfo.versionLabel}'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Text(
+              tr(
+                'Pencatat keuangan pribadi dengan periode fleksibel, anggaran, kategori, '
+                'riwayat, grafik, dan sinkronisasi offline-first.',
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              tr('Anda sudah menggunakan versi terbaru.'),
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => _openUrl(info.releaseUrl),
+            child: Text(tr('Halaman rilis')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(tr('Tutup')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showUpdateError(Object? error) async {
+    final detail = error is UpdateCheckException ? error.message : '';
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(tr('Gagal memeriksa pembaruan')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              tr('Versi terpasang: {version}')
+                  .replaceFirst('{version}', AppInfo.versionLabel),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              tr(
+                'Tidak dapat memeriksa pembaruan. Periksa koneksi internet lalu coba lagi.',
+              ),
+            ),
+            if (detail.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(detail, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(tr('Tutup')),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              _about();
+            },
+            child: Text(tr('Coba lagi')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  UpdateAsset? _recommendedApk(List<UpdateAsset> assets) {
+    final abi = Abi.current();
+    final preferred =
+        abi == Abi.androidArm64 || abi == Abi.iosArm64 || abi == Abi.linuxArm64
+        ? 'arm64'
+        : abi == Abi.androidArm || abi == Abi.iosArm || abi == Abi.linuxArm
+        ? 'arm32'
+        : null;
+    if (preferred == null) return null;
+    for (final asset in assets) {
+      final name = asset.name.toLowerCase();
+      if (name.endsWith('.apk') && name.contains(preferred)) {
+        return asset;
+      }
+    }
+    return null;
+  }
+
+  Future<void> _openUrl(String url) async {
+    final uri = Uri.tryParse(url);
+    var opened = false;
+    if (uri != null) {
+      try {
+        opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      } catch (_) {
+        opened = false;
+      }
+    }
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('Tidak dapat membuka tautan.'))),
+      );
+    }
   }
 }
 

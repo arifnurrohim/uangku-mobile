@@ -10,6 +10,8 @@
   disimpan dan tetap kompatibel dengan API.
 - Riwayat biaya kendaraan menampilkan level tangki dalam liter bila kapasitas
   tangki tersedia, atau persen bila belum diatur.
+- Menu **Tentang UangKu** kini memeriksa rilis terbaru di GitHub, menampilkan
+  catatan rilis, dan membuka APK yang sesuai dengan arsitektur perangkat.
 
 ### Changed
 
@@ -19,6 +21,8 @@
   dikirim saat sinkron berikutnya, misalnya lewat tombol sinkron, pull to
   refresh, atau jadwal sinkron.
 - Sinkronisasi mengikuti perubahan web UangKu 0.8.1–0.8.2.
+- Saat modul Kendaraan diaktifkan di Pengaturan, menu Kendaraan dipindah ke
+  tab bawah. Label tab **Lainnya** diganti menjadi **Pengaturan**.
 - Versi aplikasi menjadi `0.2.7+9`.
 
 ## [0.2.6] - 2026-12-15

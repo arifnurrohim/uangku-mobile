@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
+
 import 'core/app_text.dart';
+
 import 'package:provider/provider.dart';
 
 import 'core/i18n.dart';
@@ -12,6 +14,7 @@ import 'ui/history_page.dart';
 import 'ui/login_page.dart';
 import 'ui/more_page.dart';
 import 'ui/transaction_form_page.dart';
+import 'ui/vehicles_page.dart';
 
 class UangKuApp extends StatelessWidget {
   const UangKuApp({super.key});
@@ -41,22 +44,32 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+  final _vehiclesKey = GlobalKey<VehiclesPageState>();
 
-  static const _titles = ['Ringkasan', 'Riwayat', 'Grafik', 'Anggaran', 'Lainnya'];
-  static const _pages = [
-    DashboardPage(),
-    HistoryPage(),
-    ChartPage(),
-    BudgetPage(),
-    MorePage(),
+  static const _titles = [
+    'Ringkasan',
+    'Riwayat',
+    'Grafik',
+    'Anggaran',
+    'Kendaraan',
+    'Pengaturan',
   ];
 
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
     final showBudget = state.budgetEnabled;
-    final visibleIndices = [0, 1, 2, if (showBudget) 3, 4];
-    final effectiveIndex = !showBudget && _index == 3 ? 4 : _index;
+    final showVehicles = state.vehicleEnabled;
+    final visibleIndices = [0, 1, 2, if (showBudget) 3, if (showVehicles) 4, 5];
+    final effectiveIndex = visibleIndices.contains(_index) ? _index : 5;
+    final pages = [
+      const DashboardPage(),
+      const HistoryPage(),
+      const ChartPage(),
+      const BudgetPage(),
+      VehiclesPage(key: _vehiclesKey, embedded: true),
+      const MorePage(),
+    ];
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -65,7 +78,13 @@ class _HomeShellState extends State<HomeShell> {
         ),
         titleSpacing: 20,
         actions: [
-          if (state.addButtonPosition == 'header')
+          if (effectiveIndex == 4)
+            IconButton(
+              onPressed: () => _vehiclesKey.currentState?.openVehicleForm(),
+              tooltip: tr('Tambah kendaraan'),
+              icon: const Icon(Icons.add_rounded),
+            )
+          else if (state.addButtonPosition == 'header')
             IconButton(
               onPressed: _addTransaction,
               tooltip: tr('Catat transaksi'),
@@ -93,7 +112,7 @@ class _HomeShellState extends State<HomeShell> {
           const SizedBox(width: 6),
         ],
       ),
-      body: IndexedStack(index: effectiveIndex, children: _pages),
+      body: IndexedStack(index: effectiveIndex, children: pages),
       floatingActionButton: state.addButtonPosition == 'header'
           ? null
           : FloatingActionButton.extended(
@@ -106,7 +125,8 @@ class _HomeShellState extends State<HomeShell> {
           : FloatingActionButtonLocation.endFloat,
       bottomNavigationBar: NavigationBar(
         selectedIndex: visibleIndices.indexOf(effectiveIndex),
-        onDestinationSelected: (value) => setState(() => _index = visibleIndices[value]),
+        onDestinationSelected: (value) =>
+            setState(() => _index = visibleIndices[value]),
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.dashboard_outlined),
@@ -129,10 +149,16 @@ class _HomeShellState extends State<HomeShell> {
               selectedIcon: const Icon(Icons.savings_rounded),
               label: tr('Anggaran'),
             ),
+          if (showVehicles)
+            NavigationDestination(
+              icon: const Icon(Icons.directions_car_outlined),
+              selectedIcon: const Icon(Icons.directions_car_rounded),
+              label: tr('Kendaraan'),
+            ),
           NavigationDestination(
-            icon: const Icon(Icons.more_horiz_rounded),
-            selectedIcon: const Icon(Icons.more_rounded),
-            label: tr('Lainnya'),
+            icon: const Icon(Icons.settings_outlined),
+            selectedIcon: const Icon(Icons.settings_rounded),
+            label: tr('Pengaturan'),
           ),
         ],
       ),

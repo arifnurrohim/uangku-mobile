@@ -9,10 +9,12 @@ class AppLocale {
     "Akan dikirim otomatis saat online.": "Sent automatically when online.",
     "Aksesori": "Accessories",
     "Aktif": "On",
-    "Aktifkan atau sembunyikan modul sesuai kebutuhanmu.": "Enable or hide modules as needed.",
+    "Aktifkan atau sembunyikan modul sesuai kebutuhanmu.":
+        "Enable or hide modules as needed.",
     "Akun demo": "Demo account",
     "Akun demo sedang dinonaktifkan.": "Demo accounts are disabled.",
-    "Akun demo tidak dapat digunakan untuk aplikasi.": "Demo accounts cannot be used with the app.",
+    "Akun demo tidak dapat digunakan untuk aplikasi.":
+        "Demo accounts cannot be used with the app.",
     "Analisis": "Analysis",
     "Anggaran": "Budgets",
     "Anggaran bulan ini": "This month's budget",
@@ -28,7 +30,8 @@ class AppLocale {
     "Atur anggaran {name}": "Set {name} budget",
     "Atur di menu Anggaran": "Set in the Budgets menu",
     "Atur ikon dan warna kategori": "Manage category icons and colors",
-    "Atur nominal yang tampil sebagai tombol cepat saat mencatat transaksi.": "Set the amounts shown as quick buttons when recording transactions.",
+    "Atur nominal yang tampil sebagai tombol cepat saat mencatat transaksi.":
+        "Set the amounts shown as quick buttons when recording transactions.",
     "Atur interval oli": "Set oil interval",
     "Atur kapasitas tangki kendaraan di menu Kendaraan untuk mencatat level tangki dalam liter.": "Set the vehicle's tank capacity in the Vehicles menu to record tank level in liters.",
     "Bagikan seluruh transaksi sebagai CSV": "Share all transactions as CSV",
@@ -41,18 +44,23 @@ class AppLocale {
     "Batas anggaran": "Budget limit",
     "Batas anggaran (IDR)": "Budget limit (IDR)",
     "Batas {amount}": "Limit {amount}",
-    "Belum ada aktivitas atau anggaran bulan ini.": "No activity or budget this month.",
+    "Belum ada aktivitas atau anggaran bulan ini.":
+        "No activity or budget this month.",
     "Belum ada anggaran bulan ini": "No budget this month",
     "Belum ada biaya kendaraan.": "No vehicle costs yet.",
     "Belum ada catatan bahan bakar.": "No fuel records yet.",
     "Belum ada data": "No data yet",
     "Belum ada nominal cepat.": "No quick amounts yet.",
-    "Belum ada nominal cepat. Tambahkan nominal pertamamu.": "No quick amounts yet. Add your first amount.",
+    "Belum ada nominal cepat. Tambahkan nominal pertamamu.":
+        "No quick amounts yet. Add your first amount.",
     "Belum ada kategori": "No categories yet",
     "Belum ada kategori pengeluaran.": "No expense categories yet.",
-    "Belum ada kategori. Tambahkan kategori di halaman pengaturan.": "No categories yet. Add a category on the settings page.",
-    "Belum ada kategori. Tambahkan kategori pertamamu.": "No categories yet. Add your first category.",
-    "Belum ada kategori. Tambahkan lewat menu Lainnya → Kategori.": "No categories yet. Add one via More → Categories.",
+    "Belum ada kategori. Tambahkan kategori di halaman pengaturan.":
+        "No categories yet. Add a category on the settings page.",
+    "Belum ada kategori. Tambahkan kategori pertamamu.":
+        "No categories yet. Add your first category.",
+    "Belum ada kategori. Tambahkan lewat menu Pengaturan → Kategori.":
+        "No categories yet. Add one via Settings → Categories.",
     "Belum ada kendaraan": "No vehicles yet",
     "Belum ada kendaraan terhubung.": "No vehicle linked yet.",
     "Belum ada pengeluaran": "No expenses yet",
@@ -64,7 +72,8 @@ class AppLocale {
     "Belum punya akun? Daftar": "No account? Register",
     "Belum terhubung ke kendaraan.": "Not linked to a vehicle yet.",
     "Bensin": "Gasoline",
-    "Berdasarkan catatan servis kendaraan.": "Based on vehicle service records.",
+    "Berdasarkan catatan servis kendaraan.":
+        "Based on vehicle service records.",
     "Biaya 8 minggu": "8-week costs",
     "Biaya kendaraan dihapus.": "Vehicle cost deleted.",
     "Biaya kendaraan diperbarui.": "Vehicle cost updated.",
@@ -76,13 +85,16 @@ class AppLocale {
     "Buat akun baru?": "Create a new account?",
     "Buka kalkulator": "Open calculator",
     "Buka detail": "Open details",
-    "Cadangkan seluruh transaksi, atau pulihkan dari file CSV.": "Back up all transactions or restore from a CSV file.",
+    "Cadangkan seluruh transaksi, atau pulihkan dari file CSV.":
+        "Back up all transactions or restore from a CSV file.",
     "Cari catatan atau kategori": "Search notes or categories",
     "Cari kopi, ojek, atau tagihan…": "Search coffee, rides, or bills…",
     "Cari transaksi": "Search transactions",
     "Catat": "Add",
-    "Catat bahan bakar, servis, dan biaya perawatan": "Track fuel, service, and maintenance costs",
-    "Catat bahan bakar, servis, dan pengingat perawatan kendaraan.": "Track fuel, service, and vehicle maintenance reminders.",
+    "Catat bahan bakar, servis, dan biaya perawatan":
+        "Track fuel, service, and maintenance costs",
+    "Catat bahan bakar, servis, dan pengingat perawatan kendaraan.":
+        "Track fuel, service, and vehicle maintenance reminders.",
     "Catat biaya": "Record cost",
     "Catat biaya kendaraan": "Record vehicle cost",
     "Catat pemasukan baru": "Record new income",
@@ -91,20 +103,26 @@ class AppLocale {
     "Catat pengeluaran, atur anggaran, dan pantau grafik. Data tetap tersedia saat offline.": "Track expenses, set budgets, and view charts. Data stays available offline.",
     "Catat sekarang": "Record now",
     "Catat transaksi": "Record transaction",
-    "Catat transaksi pertama untuk melihat ringkasan kategori.": "Add your first transaction to see the category summary.",
+    "Catat transaksi pertama untuk melihat ringkasan kategori.":
+        "Add your first transaction to see the category summary.",
     "Catatan": "Note",
     "Catatan (opsional)": "Note (optional)",
     "Catppuccin": "Catppuccin",
     "Coba akun demo": "Try demo account",
     "Coba lagi": "Try again",
-    "Coba ubah kata kunci atau filter kategori.": "Try changing the keyword or category filter.",
-    "Coba ubah periode, filter, atau kata pencarian.": "Try changing the period, filter, or search term.",
+    "Coba ubah kata kunci atau filter kategori.":
+        "Try changing the keyword or category filter.",
+    "Coba ubah periode, filter, atau kata pencarian.":
+        "Try changing the period, filter, or search term.",
     "Contoh: Kopi pagi atau bayar parkir": "Example: Morning coffee or parking",
-    "Contoh: https://domainanda.my.id/api/index.php": "Example: https://yourdomain.com/api/index.php",
+    "Contoh: https://domainanda.my.id/api/index.php":
+        "Example: https://yourdomain.com/api/index.php",
     "Daftar": "Register",
     "Data": "Data",
-    "Data demo direset otomatis setelah 24 jam.": "Demo data resets automatically after 24 hours.",
-    "Data demo terpisah dan direset otomatis setelah 24 jam.": "Demo data is separate and resets automatically after 24 hours.",
+    "Data demo direset otomatis setelah 24 jam.":
+        "Demo data resets automatically after 24 hours.",
+    "Data demo terpisah dan direset otomatis setelah 24 jam.":
+        "Demo data is separate and resets automatically after 24 hours.",
     "Data demo terpisah per perangkat dan direset otomatis setelah 24 jam.": "Demo data is separate per device and resets automatically after 24 hours.",
     "Data lokal di perangkat akan dihapus. Pastikan semua perubahan sudah tersinkron.": "Local data on this device will be deleted. Make sure all changes are synced.",
     "Detail kendaraan": "Vehicle details",
@@ -129,12 +147,14 @@ class AppLocale {
     "Floating kanan": "Floating right",
     "Floating kiri": "Floating left",
     "Ganti oli": "Oil change",
-    "Ganti transaksi server dari berkas CSV": "Replace server transactions from a CSV file",
+    "Ganti transaksi server dari berkas CSV":
+        "Replace server transactions from a CSV file",
     "Garasi": "Garage",
     "Gelap": "Dark",
     "Grafik": "Chart",
     "Grafik bulanan": "Monthly chart",
-    "Grafik kategori muncul setelah ada pengeluaran.": "The category chart appears after there are expenses.",
+    "Grafik kategori muncul setelah ada pengeluaran.":
+        "The category chart appears after there are expenses.",
     "Gunakan URL HTTPS server UangKu.": "Use the UangKu server HTTPS URL.",
     "Hapus": "Delete",
     "Hapus biaya": "Delete cost",
@@ -147,7 +167,8 @@ class AppLocale {
     "Hapus kendaraan ini? Semua catatan biaya kendaraan ini juga akan dihapus.": "Delete this vehicle? All cost records for this vehicle will also be deleted.",
     "Hapus kendaraan?": "Delete vehicle?",
     "Hapus transaksi": "Delete transaction",
-    "Hapus transaksi ini? Tindakan tidak bisa dibatalkan.": "Delete this transaction? This cannot be undone.",
+    "Hapus transaksi ini? Tindakan tidak bisa dibatalkan.":
+        "Delete this transaction? This cannot be undone.",
     "Hapus transaksi?": "Delete transaction?",
     "Hari ini": "Today",
     "Header": "Header",
@@ -157,7 +178,8 @@ class AppLocale {
     "Ikon": "Icon",
     "Ikon dasar": "Basic icons",
     "Impor": "Import",
-    "Impor \"{name}\" akan MENGGANTI seluruh transaksi saat ini. Lanjutkan?": "Import \"{name}\" will REPLACE all current transactions. Continue?",
+    "Impor \"{name}\" akan MENGGANTI seluruh transaksi saat ini. Lanjutkan?":
+        "Import \"{name}\" will REPLACE all current transactions. Continue?",
     "Impor CSV": "Import CSV",
     "Impor akan": "Import will",
     "Impor dan ganti transaksi": "Import and replace transactions",
@@ -165,7 +187,8 @@ class AppLocale {
     "Input waktu transaksi": "Transaction time input",
     "Interval oli (bulan)": "Oil interval (months)",
     "Interval oli (km)": "Oil interval (km)",
-    "Isi 0 untuk menghapus anggaran kategori ini.": "Enter 0 to remove this category budget.",
+    "Isi 0 untuk menghapus anggaran kategori ini.":
+        "Enter 0 to remove this category budget.",
     "Isi 0 untuk menghapus anggaran.": "Enter 0 to remove the budget.",
     "Jadwal oli": "Oil schedule",
     "Jadwal sinkron": "Sync schedule",
@@ -177,16 +200,19 @@ class AppLocale {
     "Jenis kendaraan": "Vehicle type",
     "Jumlah isi": "Fill count",
     "Jumlah liter": "Liters",
-    "Jumlah liter wajib diisi untuk bahan bakar.": "Liters are required for fuel.",
+    "Jumlah liter wajib diisi untuk bahan bakar.":
+        "Liters are required for fuel.",
     "Kanan": "Right",
     "Kapasitas tangki": "Tank capacity",
     "Kapasitas tangki (L)": "Tank capacity (L)",
     "Kata sandi": "Password",
     "Kata sandi minimal 6 karakter.": "Password must be at least 6 characters.",
-    "Kata sandi tidak dapat diubah dari aplikasi.": "Password cannot be changed from the app.",
+    "Kata sandi tidak dapat diubah dari aplikasi.":
+        "Password cannot be changed from the app.",
     "Kategori": "Categories",
     "Kategori (opsional)": "Category (optional)",
-    "Kategori anggaran belum tersinkron.": "The budget category is not synced yet.",
+    "Kategori anggaran belum tersinkron.":
+        "The budget category is not synced yet.",
     "Kategori baru": "New category",
     "Kategori belum memiliki ID server.": "The category has no server ID yet.",
     "Kategori bulan ini": "This month's categories",
@@ -194,15 +220,19 @@ class AppLocale {
     "Kategori diperbarui.": "Category updated.",
     "Kategori ditambahkan.": "Category added.",
     "Kategori pengeluaran": "Expense category",
-    "Kategori transaksi belum tersinkron.": "The transaction category is not synced yet.",
-    "Kategori {name} terhubung ke {vehicle}.": "Category {name} linked to {vehicle}.",
+    "Kategori transaksi belum tersinkron.":
+        "The transaction category is not synced yet.",
+    "Kategori {name} terhubung ke {vehicle}.":
+        "Category {name} linked to {vehicle}.",
     "Kategori → Kendaraan": "Category → Vehicle",
     "Kelola": "Manage",
     "Kelola nominal cepat": "Manage quick amounts",
     "Kelola kategori": "Manage categories",
-    "Kelola nama, ikon, dan warna kategori dari dialog.": "Manage category names, icons, and colors from a dialog.",
+    "Kelola nama, ikon, dan warna kategori dari dialog.":
+        "Manage category names, icons, and colors from a dialog.",
     "Keluar": "Out",
-    "Keluar dari akun ini di perangkat ini.": "Log out of this account on this device.",
+    "Keluar dari akun ini di perangkat ini.":
+        "Log out of this account on this device.",
     "Keluar dari akun ini?": "Log out of this account?",
     "Keluar {expense} · Masuk {income}": "Out {expense} · In {income}",
     "Kemarin": "Yesterday",
@@ -211,23 +241,28 @@ class AppLocale {
     "Kendaraan": "Vehicles",
     "Kendaraan belum memiliki ID server.": "The vehicle has no server ID yet.",
     "Kendaraan dihapus.": "Vehicle deleted.",
-    "Kendaraan dilepas dari kategori {name}.": "Vehicle unlinked from category {name}.",
+    "Kendaraan dilepas dari kategori {name}.":
+        "Vehicle unlinked from category {name}.",
     "Kendaraan diperbarui.": "Vehicle updated.",
     "Kendaraan ditambahkan.": "Vehicle added.",
-    "Kendaraan kategori belum tersinkron.": "The category vehicle is not synced yet.",
+    "Kendaraan kategori belum tersinkron.":
+        "The category vehicle is not synced yet.",
     "Kendaraan terhubung": "Linked vehicle",
     "Keuangan pribadi": "Personal finance",
     "Kiri": "Left",
     "Koneksi ke server timeout.": "The server connection timed out.",
     "Konfirmasi": "Confirmation",
-    "Konsumsi dihitung antar pengisian full tank.": "Consumption is calculated between full-tank refuels.",
+    "Konsumsi dihitung antar pengisian full tank.":
+        "Consumption is calculated between full-tank refuels.",
     "Konsumsi terakhir": "Last consumption",
     "Konsumsi terakhir {value}": "Last consumption {value}",
     "Koral": "Coral",
     "Kuning": "Yellow",
     "Lainnya": "More",
-    "Level tangki harus antara 0 dan 100 persen.": "Tank level must be between 0 and 100 percent.",
-    "Level tangki harus antara 0 dan {max} liter.": "Tank level must be between 0 and {max} liters.",
+    "Level tangki harus antara 0 dan 100 persen.":
+        "Tank level must be between 0 and 100 percent.",
+    "Level tangki harus antara 0 dan {max} liter.":
+        "Tank level must be between 0 and {max} liters.",
     "Level tangki setelah isi": "Tank level after refueling",
     "Level tangki setelah isi (%)": "Tank level after refueling (%)",
     "Level tangki setelah isi (L)": "Tank level after refueling (L)",
@@ -242,14 +277,16 @@ class AppLocale {
     "Masukkan nominal yang valid.": "Enter a valid amount.",
     "Memuat UangKu…": "Loading UangKu…",
     "Menghubungkan...": "Connecting...",
-    "Menu anggaran, grafik kategori, dan pengingat batas belanja.": "Budget menu, category chart, and spending-limit reminders.",
+    "Menu anggaran, grafik kategori, dan pengingat batas belanja.":
+        "Budget menu, category chart, and spending-limit reminders.",
     "Menyiapkan demo...": "Preparing demo...",
     "Menyimpan...": "Saving...",
     "Menyimpan…": "Saving…",
     "Metrik utama": "Key metrics",
     "Mobil": "Car",
     "Motor": "Motorcycle",
-    "Mulai catat pengeluaran atau pemasukan pertamamu.": "Start recording your first expense or income.",
+    "Mulai catat pengeluaran atau pemasukan pertamamu.":
+        "Start recording your first expense or income.",
     "Nama kategori": "Category name",
     "Nama kategori wajib diisi.": "Category name is required.",
     "Nama kendaraan": "Vehicle name",
@@ -262,13 +299,15 @@ class AppLocale {
     "Nominal (IDR)": "Amount (IDR)",
     "Maksimal {count} nominal cepat.": "Maximum {count} quick amounts.",
     "Nominal cepat": "Quick amounts",
-    "Nominal cepat akan tampil sebagai tombol di formulir transaksi.": "Quick amounts appear as buttons in the transaction form.",
+    "Nominal cepat akan tampil sebagai tombol di formulir transaksi.":
+        "Quick amounts appear as buttons in the transaction form.",
     "Nominal cepat ditambahkan.": "Quick amount added.",
     "Nominal cepat dihapus.": "Quick amount deleted.",
     "Nominal cepat diperbarui.": "Quick amount updated.",
     "Nominal cepat sudah ada.": "Quick amount already exists.",
     "Nominal cepat wajib lebih dari 0.": "Quick amount must be greater than 0.",
-    "Nominal pada kalkulator harus lebih dari 0.": "Calculator amount must be greater than 0.",
+    "Nominal pada kalkulator harus lebih dari 0.":
+        "Calculator amount must be greater than 0.",
     "Nominal harus lebih dari 0.": "Amount must be greater than 0.",
     "Nomor polisi": "License plate",
     "Nonaktif": "Off",
@@ -285,13 +324,15 @@ class AppLocale {
     "Opsional": "Optional",
     "Oranye": "Orange",
     "Pajak": "Tax",
-    "Pantau konsumsi BBM dan jadwal perawatan kendaraanmu.": "Track fuel consumption and vehicle maintenance schedules.",
+    "Pantau konsumsi BBM dan jadwal perawatan kendaraanmu.":
+        "Track fuel consumption and vehicle maintenance schedules.",
     "Pemasukan": "Income",
     "Pemasukan bulan ini": "Income this month",
     "Pemasukan tersimpan.": "Income saved.",
     "Pemasukan vs pengeluaran": "Income vs expenses",
     "Pembelian": "Purchase",
-    "Pencatat keuangan pribadi dengan periode fleksibel, anggaran, kategori, ": "Personal finance tracker with flexible periods, budgets, categories, ",
+    "Pencatat keuangan pribadi dengan periode fleksibel, anggaran, kategori, ":
+        "Personal finance tracker with flexible periods, budgets, categories, ",
     "Pencatat keuangan pribadi dengan periode fleksibel, anggaran, kategori, riwayat, grafik, dan sinkronisasi offline-first.": "Personal finance tracker with flexible periods, budgets, categories, history, charts, and offline-first sync.",
     "Pengaturan": "Settings",
     "Pengaturan server": "Server settings",
@@ -315,16 +356,19 @@ class AppLocale {
     "Pilih kategori pengeluaran.": "Choose an expense category.",
     "Pilih kategori.": "Choose a category.",
     "Pilih kendaraan": "Choose a vehicle",
-    "Pilih posisi tombol tambah transaksi baru.": "Choose where the new transaction button appears.",
+    "Pilih posisi tombol tambah transaksi baru.":
+        "Choose where the new transaction button appears.",
     "Plat nomor": "License plate",
     "Posisi tombol disimpan.": "Button position saved.",
     "Preferensi": "Preferences",
-    "Preferensi tema disimpan di perangkat ini.": "Theme preference is saved on this device.",
+    "Preferensi tema disimpan di perangkat ini.":
+        "Theme preference is saved on this device.",
     "Proporsi kategori": "Category proportion",
     "Proporsi pengeluaran": "Expense proportion",
     "Rata-rata / bulan": "Average / month",
     "Rata-rata konsumsi": "Average consumption",
-    "Rata-rata pengeluaran {amount} per periode.": "Average expense {amount} per period.",
+    "Rata-rata pengeluaran {amount} per periode.":
+        "Average expense {amount} per period.",
     "Respons login tidak valid.": "The login response is invalid.",
     "Respons server tidak valid.": "Invalid server response.",
     "Rincian anggaran per kategori": "Budget details by category",
@@ -348,7 +392,8 @@ class AppLocale {
     "Server API": "API server",
     "Servis": "Service",
     "Sesi": "Session",
-    "Sesi berakhir. Silakan masuk kembali.": "Session expired. Please sign in again.",
+    "Sesi berakhir. Silakan masuk kembali.":
+        "Session expired. Please sign in again.",
     "Setiap aplikasi dibuka": "Every time the app opens",
     "Setiap hari saat aplikasi aktif": "Every day while the app is active",
     "Setiap jam saat aplikasi aktif": "Every hour while the app is active",
@@ -372,20 +417,29 @@ class AppLocale {
     "Tambah kategori": "Add category",
     "Tambah kategori baru": "Add new category",
     "Tambah kendaraan": "Add vehicle",
-    "Tambahkan kategori terlebih dahulu di menu Lainnya.": "Add a category first in the More menu.",
-    "Tambahkan kategori untuk mengelompokkan pengeluaran.": "Add categories to group expenses.",
-    "Tambahkan kendaraan untuk mencatat bahan bakar, servis, dan biaya perawatan.": "Add a vehicle to track fuel, service, and maintenance costs.",
+    "Tambahkan kategori terlebih dahulu di menu Pengaturan.":
+        "Add a category first in the Settings menu.",
+    "Tambahkan kategori untuk mengelompokkan pengeluaran.":
+        "Add categories to group expenses.",
+    "Tambahkan kendaraan untuk mencatat bahan bakar, servis, dan biaya perawatan.":
+        "Add a vehicle to track fuel, service, and maintenance costs.",
     "Tidak bisa membagi dengan 0.": "Cannot divide by zero.",
     "Tampilan": "Appearance",
-    "Tampilkan kolom waktu saat mencatat transaksi baru.": "Show the time field when adding a new transaction.",
-    "Tampilkan menu Anggaran di navigasi.": "Show the Budgets menu in navigation.",
-    "Tampilkan menu kendaraan dan biaya kendaraan.": "Show the vehicle menu and vehicle costs.",
+    "Tampilkan kolom waktu saat mencatat transaksi baru.":
+        "Show the time field when adding a new transaction.",
+    "Tampilkan menu Anggaran di navigasi.":
+        "Show the Budgets menu in navigation.",
+    "Tampilkan tab Kendaraan dan biaya kendaraan.":
+        "Show the Vehicles tab and vehicle costs.",
     "Tanggal": "Date",
     "Tanggal (1–31)": "Date (1–31)",
-    "Tanggal 29–31 otomatis mengikuti akhir bulan bila bulan lebih pendek.": "Dates 29–31 automatically follow the end of shorter months.",
-    "Tanggal 29–31 otomatis mengikuti akhir bulan.": "Dates 29–31 automatically follow the end of the month.",
+    "Tanggal 29–31 otomatis mengikuti akhir bulan bila bulan lebih pendek.":
+        "Dates 29–31 automatically follow the end of shorter months.",
+    "Tanggal 29–31 otomatis mengikuti akhir bulan.":
+        "Dates 29–31 automatically follow the end of the month.",
     "Tanggal mulai (1–31)": "Start date (1–31)",
-    "Tanggal mulai harus antara 1 dan 31.": "Start date must be between 1 and 31.",
+    "Tanggal mulai harus antara 1 dan 31.":
+        "Start date must be between 1 and 31.",
     "Tanggal mulai periode": "Period start date",
     "Tangki penuh": "Full tank",
     "Tanpa jam": "No time",
@@ -393,7 +447,8 @@ class AppLocale {
     "Tanpa kendaraan": "No vehicle",
     "Target {km} km": "Target {km} km",
     "Tekan tombol + untuk mencatat transaksi.": "Tap + to add a transaction.",
-    "Tema, periode, jadwal sinkron, server": "Theme, period, sync schedule, server",
+    "Tema, periode, jadwal sinkron, server":
+        "Theme, period, sync schedule, server",
     "Tempel dari clipboard": "Paste from clipboard",
     "Tentang UangKu": "About UangKu",
     "Tentukan tanggal mulai siklus bulanan (1–31). Label periode mengikuti bulan mulai.": "Set the monthly cycle start date (1–31). Period labels follow the start month.",
@@ -413,28 +468,37 @@ class AppLocale {
     "Total biaya": "Total cost",
     "Total biaya {amount}": "Total cost {amount}",
     "Total liter": "Total liters",
-    "Total minggu ini {total} · Rata-rata {average} / hari": "This week total {total} · Average {average} / day",
+    "Total minggu ini {total} · Rata-rata {average} / hari":
+        "This week total {total} · Average {average} / day",
     "Total pemasukan {month}": "Total income for {month}",
-    "Total pemasukan, pengeluaran, dan selisih.": "Total income, expenses, and net.",
-    "Total pengeluaran kendaraan per minggu.": "Total vehicle expenses per week.",
+    "Total pemasukan, pengeluaran, dan selisih.":
+        "Total income, expenses, and net.",
+    "Total pengeluaran kendaraan per minggu.":
+        "Total vehicle expenses per week.",
     "Total sisa anggaran bulan ini": "Remaining budget this month",
     "Transaksi": "Transactions",
     "Transaksi baru": "New transaction",
-    "Transaksi baru di kategori ini terhubung ke kendaraan.": "New transactions in this category are linked to a vehicle.",
+    "Transaksi baru di kategori ini terhubung ke kendaraan.":
+        "New transactions in this category are linked to a vehicle.",
     "Transaksi baru disimpan di perangkat dan dikirim otomatis saat online.": "New transactions are saved on the device and sent automatically when online.",
-    "Transaksi baru disimpan lokal dan dikirim saat sinkron berikutnya.": "New transactions are saved locally and sent on the next sync.",
-    "Transaksi belum memiliki ID server.": "The transaction has no server ID yet.",
+    "Transaksi baru disimpan lokal dan dikirim saat sinkron berikutnya.":
+        "New transactions are saved locally and sent on the next sync.",
+    "Transaksi belum memiliki ID server.":
+        "The transaction has no server ID yet.",
     "Transaksi dengan kategori ini akan menjadi \"Tanpa kategori\". Anggaran kategori juga ikut terhapus.": "Transactions in this category will become \"Uncategorized\". The category budget will also be deleted.",
     "Transaksi dengan kategori ini akan menjadi \\\"Tanpa kategori\\\". Anggaran kategori juga ikut terhapus.": "Transactions in this category will become \"Uncategorized\". The category budget will also be deleted.",
     "Tutup": "Close",
     "Transaksi dihapus.": "Transaction deleted.",
     "Transaksi diperbarui.": "Transaction updated.",
-    "Transaksi ini akan dihapus dari perangkat dan server saat sinkron.": "This transaction will be deleted from the device and server on sync.",
-    "Transaksi pengeluaran belum memiliki kategori.": "The expense has no category.",
+    "Transaksi ini akan dihapus dari perangkat dan server saat sinkron.":
+        "This transaction will be deleted from the device and server on sync.",
+    "Transaksi pengeluaran belum memiliki kategori.":
+        "The expense has no category.",
     "Transaksi terakhir": "Recent transactions",
     "Transaksi terbaru": "Recent transactions",
     "URL API": "API URL",
-    "URL harus diawali http:// atau https://": "URL must start with http:// or https://",
+    "URL harus diawali http:// atau https://":
+        "URL must start with http:// or https://",
     "UangKu - Ekspor transaksi": "UangKu - Transaction export",
     "UangKu — Pencatat Pengeluaran": "UangKu — Expense Tracker",
     "Ubah transaksi": "Edit transaction",
@@ -452,7 +516,8 @@ class AppLocale {
     "setelah": "after",
     "sisa {km} km": "{km} km remaining",
     "tangki penuh": "full tank",
-    "yang ada. Buat ekspor terlebih dahulu sebagai cadangan.": "that exist. Create an export first as a backup.",
+    "yang ada. Buat ekspor terlebih dahulu sebagai cadangan.":
+        "that exist. Create an export first as a backup.",
     "{count} catatan pengisian": "{count} refuel records",
     "{count} kategori baru dibuat.": "{count} new categories created.",
     "{count} nominal cepat": "{count} quick amounts",
@@ -461,25 +526,96 @@ class AppLocale {
     "{count} periode": "{count} periods",
     "{count} transaksi": "{count} transactions",
     "{count} transaksi diekspor.": "{count} transactions exported.",
-    "{count} transaksi diimpor.{created}": "{count} transactions imported.{created}",
+    "{count} transaksi diimpor.{created}":
+        "{count} transactions imported.{created}",
     "{days} hari lagi": "{days} days left",
     "{km} km lagi": "{km} km to go",
-    "{month}: masuk {income}, keluar {expense}": "{month}: in {income}, out {expense}",
+    "{month}: masuk {income}, keluar {expense}":
+        "{month}: in {income}, out {expense}",
     "{percent}% dari anggaran {amount}": "{percent}% of {amount} budget",
     "{percent}% terpakai": "{percent}% used",
     "{spent} / belum diatur": "{spent} / not set",
     "{spent} dari {budget}": "{spent} of {budget}",
   };
 
-  static const List<String> _monthsId = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-  static const List<String> _monthsEn = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  static const List<String> _monthsShortId = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
-  static const List<String> _monthsShortEn = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  static const List<String> _daysId = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
-  static const List<String> _daysEn = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  static const List<String> _monthsId = [
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
+  ];
+  static const List<String> _monthsEn = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+  static const List<String> _monthsShortId = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
+  ];
+  static const List<String> _monthsShortEn = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  static const List<String> _daysId = [
+    'Sen',
+    'Sel',
+    'Rab',
+    'Kam',
+    'Jum',
+    'Sab',
+    'Min',
+  ];
+  static const List<String> _daysEn = [
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+    'Sun',
+  ];
 
   static List<String> get monthNames => isEnglish ? _monthsEn : _monthsId;
-  static List<String> get monthShortNames => isEnglish ? _monthsShortEn : _monthsShortId;
+  static List<String> get monthShortNames =>
+      isEnglish ? _monthsShortEn : _monthsShortId;
   static List<String> get dayShortNames => isEnglish ? _daysEn : _daysId;
 
   static String tr(String text) {

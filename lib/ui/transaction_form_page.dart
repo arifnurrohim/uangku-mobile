@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart' hide Text;
+
 import '../core/app_text.dart';
 import '../core/i18n.dart';
+
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -55,8 +57,9 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
     if (existing != null) {
       _amount.text = existing.amount.toString();
       _note.text = existing.note;
-      _vehicleExpenseType =
-          existing.vehicleExpenseType.isEmpty ? 'other' : existing.vehicleExpenseType;
+      _vehicleExpenseType = existing.vehicleExpenseType.isEmpty
+          ? 'other'
+          : existing.vehicleExpenseType;
       _odometer.text = existing.odometer?.toString() ?? '';
       _liters.text = existing.liters?.toString() ?? '';
       _fuelLevelPercent =
@@ -97,7 +100,9 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
       _showError('Pilih kategori pengeluaran.');
       return;
     }
-    final rawAmount = int.tryParse(_amount.text.replaceAll(RegExp(r'[^0-9]'), ''));
+    final rawAmount = int.tryParse(
+      _amount.text.replaceAll(RegExp(r'[^0-9]'), ''),
+    );
     if (rawAmount == null || rawAmount <= 0) {
       _showError('Nominal harus lebih dari 0.');
       return;
@@ -114,13 +119,16 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
           }
         }
       }
-      final dateString = '${_date.year}-${pad2(_date.month)}-${pad2(_date.day)}';
+      final dateString =
+          '${_date.year}-${pad2(_date.month)}-${pad2(_date.day)}';
       final timeString = '${pad2(_time.hour)}:${pad2(_time.minute)}';
-      final showVehicle = _type == 'expense' && category?.vehicleLocalId != null;
+      final showVehicle =
+          _type == 'expense' && category?.vehicleLocalId != null;
       double? fuelLevelPercent;
       var fullTank = true;
       if (showVehicle && _vehicleExpenseType == 'fuel') {
-        final litersValue = double.tryParse(_liters.text.replaceAll(',', '.')) ?? 0;
+        final litersValue =
+            double.tryParse(_liters.text.replaceAll(',', '.')) ?? 0;
         if (litersValue <= 0) {
           _showError('Jumlah liter wajib diisi untuk bahan bakar.');
           setState(() => _busy = false);
@@ -128,9 +136,11 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
         }
         final tankSize = category!.vehicleTankSize;
         if (tankSize <= 0) {
-          _showError(tr(
-            'Atur kapasitas tangki kendaraan di menu Kendaraan untuk mencatat level tangki dalam liter.',
-          ));
+          _showError(
+            tr(
+              'Atur kapasitas tangki kendaraan di menu Kendaraan untuk mencatat level tangki dalam liter.',
+            ),
+          );
           setState(() => _busy = false);
           return;
         }
@@ -202,10 +212,18 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Hapus transaksi?'),
-        content: const Text('Transaksi ini akan dihapus dari perangkat dan server saat sinkron.'),
+        content: const Text(
+          'Transaksi ini akan dihapus dari perangkat dan server saat sinkron.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Batal')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Hapus')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Hapus'),
+          ),
         ],
       ),
     );
@@ -222,7 +240,8 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
 
   void _showError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -285,7 +304,10 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                   controller: _amount,
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+                  style: const TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                  ),
                   decoration: InputDecoration(
                     labelText: tr('Nominal'),
                     prefixText: 'Rp ',
@@ -293,8 +315,11 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                     suffixIcon: amountCalculatorButton(context, _amount),
                   ),
                   validator: (value) {
-                    final amount = int.tryParse((value ?? '').replaceAll(RegExp(r'[^0-9]'), ''));
-                    if (amount == null || amount <= 0) return tr('Masukkan nominal yang valid.');
+                    final amount = int.tryParse(
+                      (value ?? '').replaceAll(RegExp(r'[^0-9]'), ''),
+                    );
+                    if (amount == null || amount <= 0)
+                      return tr('Masukkan nominal yang valid.');
                     return null;
                   },
                 ),
@@ -322,7 +347,9 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                   DropdownButtonFormField<String>(
                     value: categories.any((item) => item.localId == _categoryId)
                         ? _categoryId
-                        : (categories.isEmpty ? null : categories.first.localId),
+                        : (categories.isEmpty
+                              ? null
+                              : categories.first.localId),
                     isExpanded: true,
                     decoration: InputDecoration(
                       labelText: tr('Kategori'),
@@ -337,7 +364,10 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                               CategoryAvatar(category: category, size: 30),
                               const SizedBox(width: 10),
                               Expanded(
-                                child: Text(category.name, overflow: TextOverflow.ellipsis),
+                                child: Text(
+                                  category.name,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ],
                           ),
@@ -354,21 +384,24 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                       setState(() {
                         _categoryId = value;
                         if (chosen != null) {
-                          _vehicleExpenseType = vehicleExpenseFromCategory(chosen.name);
+                          _vehicleExpenseType = vehicleExpenseFromCategory(
+                            chosen.name,
+                          );
                         }
                       });
                       _configureTank(chosen, reset: true);
                     },
-                    validator: (value) => value == null ? tr('Pilih kategori.') : null,
+                    validator: (value) =>
+                        value == null ? tr('Pilih kategori.') : null,
                   ),
                   if (categories.isEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
-                        'Belum ada kategori. Tambahkan lewat menu Lainnya → Kategori.',
+                        'Belum ada kategori. Tambahkan lewat menu Pengaturan → Kategori.',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.error,
-                            ),
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       ),
                     ),
                   const SizedBox(height: 14),
@@ -393,7 +426,9 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                             .clamp(0.0, tankSize > 0 ? tankSize : 0.0)
                             .toDouble();
                         final percent = tankSize > 0
-                            ? (levelLiters / tankSize * 100).clamp(0.0, 100.0).toDouble()
+                            ? (levelLiters / tankSize * 100)
+                                  .clamp(0.0, 100.0)
+                                  .toDouble()
                             : 0.0;
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 14),
@@ -412,11 +447,14 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           const Text(
                                             'Kendaraan terhubung',
-                                            style: TextStyle(fontWeight: FontWeight.w700),
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.w700,
+                                            ),
                                           ),
                                           Text(vehicle.vehicleName),
                                         ],
@@ -426,7 +464,10 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                                 ),
                                 const SizedBox(height: 12),
                                 DropdownButtonFormField<String>(
-                                  value: vehicleExpenseTypes.contains(_vehicleExpenseType)
+                                  value:
+                                      vehicleExpenseTypes.contains(
+                                        _vehicleExpenseType,
+                                      )
                                       ? _vehicleExpenseType
                                       : 'other',
                                   decoration: InputDecoration(
@@ -440,14 +481,17 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                                       ),
                                   ],
                                   onChanged: (value) => setState(
-                                    () => _vehicleExpenseType = value ?? 'other',
+                                    () =>
+                                        _vehicleExpenseType = value ?? 'other',
                                   ),
                                 ),
                                 const SizedBox(height: 10),
                                 TextFormField(
                                   controller: _odometer,
                                   keyboardType: TextInputType.number,
-                                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.digitsOnly,
+                                  ],
                                   decoration: InputDecoration(
                                     labelText: tr('Odometer (km)'),
                                   ),
@@ -456,9 +500,14 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                                   const SizedBox(height: 10),
                                   TextFormField(
                                     controller: _liters,
-                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                          decimal: true,
+                                        ),
                                     inputFormatters: [
-                                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                                      FilteringTextInputFormatter.allow(
+                                        RegExp(r'[0-9.]'),
+                                      ),
                                     ],
                                     decoration: InputDecoration(
                                       labelText: tr('Jumlah liter'),
@@ -470,14 +519,21 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                                       Expanded(
                                         child: Text(
                                           tr('Level tangki setelah isi'),
-                                          style: const TextStyle(fontWeight: FontWeight.w700),
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                          ),
                                         ),
                                       ),
                                       if (tankSize > 0)
                                         Text(
                                           '${percent.round()}%',
-                                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                                color: Theme.of(context).colorScheme.primary,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyMedium
+                                              ?.copyWith(
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .primary,
                                                 fontWeight: FontWeight.w700,
                                               ),
                                         ),
@@ -493,50 +549,75 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                                         final rounded = _round2(value);
                                         setState(() {
                                           _fuelLevelLiters = rounded;
-                                          _fuelLevelPercent = (rounded / tankSize * 100)
-                                              .clamp(0.0, 100.0)
-                                              .toDouble();
+                                          _fuelLevelPercent =
+                                              (rounded / tankSize * 100)
+                                                  .clamp(0.0, 100.0)
+                                                  .toDouble();
                                           _tankLevel.text = litersText(rounded);
-                                          _tankLevel.selection = TextSelection.collapsed(
-                                            offset: _tankLevel.text.length,
-                                          );
+                                          _tankLevel.selection =
+                                              TextSelection.collapsed(
+                                                offset: _tankLevel.text.length,
+                                              );
                                         });
                                       },
                                     ),
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text('0 L', style: Theme.of(context).textTheme.bodySmall),
+                                        Text(
+                                          '0 L',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall,
+                                        ),
                                         Text(
                                           '${litersText(tankSize / 2)} L',
-                                          style: Theme.of(context).textTheme.bodySmall,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall,
                                         ),
                                         Text(
                                           '${litersText(tankSize)} L',
-                                          style: Theme.of(context).textTheme.bodySmall,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall,
                                         ),
                                       ],
                                     ),
                                     const SizedBox(height: 8),
                                     TextFormField(
                                       controller: _tankLevel,
-                                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                            decimal: true,
+                                          ),
                                       inputFormatters: [
-                                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                                        FilteringTextInputFormatter.allow(
+                                          RegExp(r'[0-9.,]'),
+                                        ),
                                       ],
                                       decoration: InputDecoration(
-                                        labelText: tr('Level tangki setelah isi (L)'),
+                                        labelText: tr(
+                                          'Level tangki setelah isi (L)',
+                                        ),
                                         suffixText: 'L',
                                       ),
                                       onChanged: (raw) {
-                                        final value = double.tryParse(raw.replaceAll(',', '.'));
-                                        if (value == null || !value.isFinite) return;
-                                        final clamped =
-                                            value.clamp(0.0, tankSize).toDouble();
+                                        final value = double.tryParse(
+                                          raw.replaceAll(',', '.'),
+                                        );
+                                        if (value == null || !value.isFinite)
+                                          return;
+                                        final clamped = value
+                                            .clamp(0.0, tankSize)
+                                            .toDouble();
                                         setState(() {
                                           _fuelLevelLiters = clamped;
                                           _fuelLevelPercent =
-                                              (clamped / tankSize * 100).clamp(0.0, 100.0).toDouble();
+                                              (clamped / tankSize * 100)
+                                                  .clamp(0.0, 100.0)
+                                                  .toDouble();
                                         });
                                       },
                                     ),
@@ -547,8 +628,13 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                                         tr(
                                           'Atur kapasitas tangki kendaraan di menu Kendaraan untuk mencatat level tangki dalam liter.',
                                         ),
-                                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurfaceVariant,
                                             ),
                                       ),
                                     ),
@@ -619,12 +705,16 @@ class _TransactionFormPageState extends State<TransactionFormPage> {
                 const SizedBox(height: 10),
                 Text(
                   _editing
-                      ? tr('Perubahan disimpan lokal. Jika offline, data dikirim saat koneksi tersedia.')
-                      : tr('Transaksi baru disimpan lokal dan dikirim saat sinkron berikutnya.'),
+                      ? tr(
+                          'Perubahan disimpan lokal. Jika offline, data dikirim saat koneksi tersedia.',
+                        )
+                      : tr(
+                          'Transaksi baru disimpan lokal dan dikirim saat sinkron berikutnya.',
+                        ),
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -669,7 +759,10 @@ class _PickerField extends StatelessWidget {
       borderRadius: BorderRadius.circular(14),
       onTap: onTap,
       child: InputDecorator(
-        decoration: InputDecoration(labelText: tr(label), prefixIcon: Icon(icon)),
+        decoration: InputDecoration(
+          labelText: tr(label),
+          prefixIcon: Icon(icon),
+        ),
         child: Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
       ),
     );
